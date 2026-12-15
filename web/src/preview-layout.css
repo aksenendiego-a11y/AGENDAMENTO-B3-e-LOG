@@ -605,3 +605,119 @@ select.input {
   .filters .filter-date { flex: 1 1 140px; min-width: 0; }
   .filters .filter-date input { min-width: 0; }
 }
+
+/* ==========================================================================
+   Correção de overflow horizontal no celular (360–430px)
+   Causa raiz: itens de grid/flex sem min-width:0 esticavam até o
+   min-content de tabelas/calendário; e styles.css desligava a rolagem
+   própria de .table-wrap no mobile. Desktop (≥1024px) inalterado.
+   ========================================================================== */
+.panel, .content, .content-inner, .dash-main > *, .two-col > *,
+.detail-grid > *, .metrics > *, .summary > *, .stack > *,
+.appointments-calendar-view > *, .card-head > div, .kv > div > div {
+  min-width: 0;
+}
+.dash-main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.metric > div { min-width: 0; }
+.metric-t, .metric-d { overflow-wrap: break-word; }
+.cal, .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal button, .calendar-day { min-width: 0; }
+.calendar-day-status, .calendar-availability-count {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.card-head h2, .card-head h3, .card-head p { overflow-wrap: break-word; }
+.table-wrap {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--pv-card) 30%, rgba(255,255,255,0)) left / 28px 100% no-repeat,
+    linear-gradient(to left, var(--pv-card) 30%, rgba(255,255,255,0)) right / 28px 100% no-repeat,
+    radial-gradient(farthest-side at 0 50%, rgba(16,24,40,.18), rgba(16,24,40,0)) left / 12px 100% no-repeat,
+    radial-gradient(farthest-side at 100% 50%, rgba(16,24,40,.18), rgba(16,24,40,0)) right / 12px 100% no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+.summary { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.calendar-slot-list, .slot-grid { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.range-row { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+.document-upload-section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.detail-grid, .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filters .grow { min-width: 0; }
+.inline-fields label { flex: 1 1 140px; min-width: 0; }
+.login-badge { max-width: calc(100% - 36px); }
+.file-list li > div { min-width: 0; }
+.published-config-list summary { min-width: 0; }
+.topbar .wordmark, .topbar-brand { flex: none; }
+.account, .header-actions { min-width: 0; }
+
+@media (max-width: 1100px) {
+  .dash-main, .detail-grid, .two-col { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 920px) {
+  .document-upload-section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .content { padding: 14px 12px 96px; }
+  .panel { padding: 16px 13px; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .topbar .wordmark .main { font-size: 23px; }
+  .account, .header-actions { gap: 8px; }
+  .bell, .notification-btn, .account-avatar, .avatar, .menu-toggle {
+    width: 44px; height: 44px;
+  }
+  .sign-out, .sign-out-btn { padding: 8px 6px; min-height: 44px; }
+  .metrics { gap: 10px; }
+  .metric { padding: 12px 10px; gap: 9px; }
+  .metric .iconbox { width: 36px; height: 36px; border-radius: 10px; }
+  .metric-n { font-size: 23px; }
+  .metric-t { font-size: 12.5px; }
+  .metric-d { font-size: 11.5px; }
+  .cal { gap: 2px; }
+  .cal .dow, .calendar-weekday { font-size: 11px; padding: 5px 0; }
+  .cal button { font-size: 13.5px; padding: 6px 0 4px; min-height: 44px; }
+  .calendar-grid { gap: 2px; }
+  .calendar-day { padding: 7px 1px 5px; min-height: 48px; }
+  .calendar-day-number { font-size: 13.5px; }
+  .calendar-day-status { font-size: 9px; line-height: 1.15; }
+  .calendar-availability-count { font-size: 9px; }
+  .legend, .calendar-legend { gap: 6px 12px; font-size: 12px; }
+  .cal-head select { max-width: 100%; min-height: 44px; }
+  .calendar-toolbar { gap: 8px; }
+  .calendar-month { font-size: 15px; }
+  .slots { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .steps { gap: 6px 16px; }
+  .step { font-size: 13px; gap: 7px; min-height: 44px; }
+  .step i { width: 26px; height: 26px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; white-space: nowrap; }
+  .range-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .filters .grow { flex-basis: 100%; }
+  .view-toggle { margin-left: 0; }
+  .pagination span { margin-left: 0; flex-basis: 100%; }
+  .card-head .button { max-width: 100%; }
+  .upload-dropzone { padding: 20px 14px; }
+  .login-photo { min-height: 210px; }
+  .mobile-bottom-nav button, .bottom-nav-item { min-width: 0; }
+  .mobile-bottom-nav small, .bottom-nav-item small {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .topbar .wordmark .main { font-size: 20px; }
+  .topbar .wordmark .sub { letter-spacing: .3em; }
+  .sign-out, .sign-out-btn { font-size: 13.5px; }
+  .metric-t { font-size: 12px; }
+}
+@media (max-width: 640px) {
+  .metric-t, .metric-d { overflow-wrap: normal; hyphens: auto; }
+  .calendar-day-status {
+    white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
+    font-size: 8.5px; line-height: 1.1;
+  }
+  .calendar-availability-count { font-size: 8.5px; }
+  .menu-toggle { gap: 4px; }
+  .menu-toggle span::before, .menu-toggle span::after { display: none; }
+}

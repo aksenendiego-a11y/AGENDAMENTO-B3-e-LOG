@@ -1380,7 +1380,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
   const [effectiveFrom, setEffectiveFrom] = useState(dateValue(new Date()));
   const [effectiveTo, setEffectiveTo] = useState('');
-  const [agendaTab, setAgendaTab] = useState<'funcionamento' | 'capacidade' | 'bloqueios' | 'excecoes' | 'fuso'>('funcionamento');
+  const [agendaTab, setAgendaTab] = useState<'funcionamento' | 'capacidade' | 'fuso'>('funcionamento');
   const [bookingFilterProtocol, setBookingFilterProtocol] = useState('');
   const [bookingFilterPlate, setBookingFilterPlate] = useState('');
   const [bookingFilterCompany, setBookingFilterCompany] = useState('');
@@ -1599,7 +1599,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
         <div className="stack">
           <Panel title="Gestão de Configurações da Agenda" subtitle="Defina os horários e a capacidade operacional. Nenhum horário padrão é presumido." icon="gear">
             <div className="tabs" role="tablist" aria-label="Configurações da agenda">
-              {([['funcionamento', 'Funcionamento'], ['capacidade', 'Capacidade'], ['bloqueios', 'Bloqueios'], ['excecoes', 'Exceções'], ['fuso', 'Fuso Horário']] as const).map(([key, label]) => (
+              {([['funcionamento', 'Funcionamento'], ['capacidade', 'Capacidade'], ['fuso', 'Fuso Horário']] as const).map(([key, label]) => (
                 <button key={key} role="tab" aria-selected={agendaTab === key} className={agendaTab === key ? 'active' : ''} onClick={() => setAgendaTab(key)}>{label}</button>
               ))}
             </div>
@@ -1607,7 +1607,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
             {agendaTab === 'funcionamento' && (
               <>
                 <h4 className="detail-subtitle">Configurações de funcionamento</h4>
-                <p className="field-hint">Adicione as faixas de horário de atendimento. A vigência e o fuso ficam na aba Fuso Horário.</p>
+                <p className="field-hint">Adicione as faixas de horário de atendimento e defina a vigência desta configuração. O fuso fica na aba Fuso Horário.</p>
                 <form className="ranges" onSubmit={addWindow}>
                   <div className="range-row">
                     <div className="field"><label htmlFor="window-start">Início</label><input className="input" id="window-start" name="start" type="time" required /></div>
@@ -1632,6 +1632,11 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
                 ) : (
                   <div className="empty-state">Nenhuma faixa adicionada ainda. Adicione pelo menos uma faixa para publicar a agenda.</div>
                 )}
+                <h4 className="detail-subtitle" style={{ marginTop: 22 }}>Vigência</h4>
+                <div className="form-grid">
+                  <div className="field"><label htmlFor="agenda-from">Início da vigência</label><input className="input" id="agenda-from" type="date" required value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} /></div>
+                  <div className="field"><label htmlFor="agenda-to">Fim da vigência</label><input className="input" id="agenda-to" type="date" required min={effectiveFrom} value={effectiveTo} onChange={e => setEffectiveTo(e.target.value)} /></div>
+                </div>
                 <div className="form-actions">
                   <button className="button button-primary" disabled={busy || windows.length === 0} onClick={() => void saveCalendar()}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>
                 </div>
@@ -1661,31 +1666,11 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
               </>
             )}
 
-            {(agendaTab === 'bloqueios' || agendaTab === 'excecoes') && (
-              <>
-                <h4 className="detail-subtitle">{agendaTab === 'bloqueios' ? 'Novo bloqueio' : 'Nova exceção de data'}</h4>
-                <form className="form-grid" onSubmit={addException}>
-                  <div className="field"><label htmlFor="exception-date">Data</label><input className="input" id="exception-date" type="date" name="localDate" required /></div>
-                  <label className="check field-check"><input type="checkbox" name="blocked" defaultChecked={agendaTab === 'bloqueios'} /> Bloquear o dia inteiro</label>
-                  <div className="field"><label htmlFor="exception-start">Início</label><input className="input" id="exception-start" type="time" name="start" /></div>
-                  <div className="field"><label htmlFor="exception-end">Fim</label><input className="input" id="exception-end" type="time" name="end" /></div>
-                  <div className="field"><label htmlFor="exception-duration">Duração (minutos)</label><input className="input" id="exception-duration" type="number" name="durationMinutes" min="1" defaultValue="30" /></div>
-                  <div className="field"><label htmlFor="exception-capacity">Capacidade</label><input className="input" id="exception-capacity" type="number" name="capacity" min="1" defaultValue="1" /></div>
-                  <div className="form-actions full">
-                    <button className="button button-ghost" type="button" onClick={() => onNavigate('exceptions')}>Ver bloqueios e exceções</button>
-                    <button className="button button-primary">Salvar exceção</button>
-                  </div>
-                </form>
-              </>
-            )}
-
             {agendaTab === 'fuso' && (
               <>
-                <h4 className="detail-subtitle">Fuso horário e vigência</h4>
+                <h4 className="detail-subtitle">Fuso horário</h4>
                 <div className="form-grid">
                   <div className="field"><label htmlFor="agenda-timezone">Fuso horário IANA</label><input className="input" id="agenda-timezone" value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="Ex.: America/Sao_Paulo" /></div>
-                  <div className="field"><label htmlFor="agenda-from">Início da vigência</label><input className="input" id="agenda-from" type="date" required value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} /></div>
-                  <div className="field"><label htmlFor="agenda-to">Fim da vigência</label><input className="input" id="agenda-to" type="date" required min={effectiveFrom} value={effectiveTo} onChange={e => setEffectiveTo(e.target.value)} /></div>
                 </div>
                 <div className="form-actions">
                   <button className="button button-primary" disabled={busy || windows.length === 0} onClick={() => void saveCalendar()}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>
@@ -1704,11 +1689,10 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
       {section === 'exceptions' && (
         <>
           <Panel title="Bloqueios e Exceções" subtitle="Consulte os bloqueios e cadastre exceções de funcionamento" icon="ban"
-            action={<button className="button button-primary button-sm" onClick={() => onNavigate('agenda')}><SADIcon name="plus" size={16} />Novo bloqueio</button>}>
-            <div className="tabs"><button className="active">Bloqueios</button><button onClick={() => onNavigate('agenda')}>Exceções</button></div>
+            action={<button className="button button-primary button-sm" onClick={() => document.getElementById('exception-form-date')?.focus()}><SADIcon name="plus" size={16} />Novo bloqueio</button>}>
             <h4 className="detail-subtitle">Novo bloqueio ou exceção</h4>
             <form className="form-grid" onSubmit={addException}>
-              <label>Data<input type="date" name="localDate" required /></label>
+              <label>Data<input id="exception-form-date" type="date" name="localDate" required /></label>
               <label className="checkbox-label"><input type="checkbox" name="blocked" /> Bloquear o dia inteiro</label>
               <label>Início<input type="time" name="start" /></label>
               <label>Fim<input type="time" name="end" /></label>
