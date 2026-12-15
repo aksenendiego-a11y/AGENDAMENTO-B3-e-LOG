@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminLayout } from './admin/layouts/AdminLayout';
 import { SADIcon } from './components/SADIcon';
-import { logo, login as loginImage } from './assets';
+import { login as loginImage } from './assets';
 
 type User = { id: string; email: string; role: 'admin' | 'company' };
 type Slot = { id: string; startsAt: string; endsAt: string; timezone: string | null; localDate?: string; capacity: number; occupied: number; remaining?: number; status: string };
@@ -206,11 +206,13 @@ export function App() {
       ]
     : [
         ['home', 'Início', 'home'],
-        ['agenda', 'Agendamento', 'agenda'],
-        ['cadastro', 'Cadastro', 'cadastro'],
-        ['bookings', 'Meus agendamentos', 'bookings'],
-        ['invoices', 'Notas fiscais', 'invoices'],
-        ['upload', 'Enviar documentos', 'upload']
+        ['bookings', 'Agendamentos', 'calendar'],
+        ['agenda', 'Novo Agendamento', 'plus'],
+        ['trucks', 'Meus Caminhões', 'trucks'],
+        ['drivers', 'Meus Motoristas', 'user'],
+        ['invoices', 'Notas Fiscais', 'file'],
+        ['calendar', 'Calendário', 'grid'],
+        ['settings', 'Configurações', 'gear']
       ];
 
   if (!user) return <Login onLogin={login} onRegister={register} error={error} />;
@@ -233,16 +235,18 @@ export function App() {
     <div className={`shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       {/* Topbar Revest Amarela */}
       <header className="topbar">
-        <a className="brand revest-brand" href="#inicio" onClick={e => { e.preventDefault(); setSection('home'); }}>
-          <img src={logo} alt="REVEST" className="revest-logo-img" />
+        <a className="brand revest-brand wordmark" href="#inicio" aria-label="REVEST Acabamentos" onClick={e => { e.preventDefault(); setSection('home'); }}>
+          <span className="main">REVEST</span>
+          <small className="sub">ACABAMENTOS</small>
         </a>
         <span className="system-name">SAD <span>— Agendamento de Descarga</span></span>
 
         <div className="account">
+          <button className="bell" aria-label="Notificações" onClick={() => setSection('bookings')}><SADIcon name="bell" size={21} /></button>
           <button className="menu-toggle mobile-menu-toggle" onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={mobileMenuOpen}>
             <span /><span /><span />
           </button>
-          <span className="account-avatar" aria-hidden="true">{user.email.slice(0, 1).toUpperCase()}</span>
+          <span className="account-avatar" aria-hidden="true">{user.email.split('@')[0].split(/[._]/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'R'}</span>
           <div className="account-text">
             <strong>{user.email.includes('@') ? user.email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Admin Teste Local'}</strong>
             <small>Acesso da empresa</small>
@@ -266,22 +270,15 @@ export function App() {
           </div>
 
           <div className="sidebar-footer">
-            <div className="sidebar-product">
-              <span className="product-icon">S</span>
-              <div>
-                <strong>SAD</strong>
-                <small>Sistema de Agendamento<br />de Descarga</small>
-              </div>
-            </div>
-            <div className="support-block"><span className="support-header">SUPORTE</span><small>Fale com o administrador</small></div>
-            <small className="version-label">Versão 1.0.0</small>
+            <div className="sad-box"><b><SADIcon name="trucks" size={19} />SAD</b>Sistema de Agendamento de Descarga</div>
+            <div className="support-block"><b>Suporte</b>Fale com o administrador<br />Versão 1.0.0</div>
           </div>
         </aside>
 
         {/* Conteúdo Principal */}
         <button className="mobile-menu-backdrop" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)} />
         <nav className="mobile-bottom-nav" aria-label="Navegação rápida">
-          {navigation.slice(0, 4).map(([key, label, icon]) => <button key={key} className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setSection(key); setMobileMenuOpen(false); }}><span><SADIcon name={icon} /></span><small>{key === 'home' ? 'Início' : key === 'agenda' ? 'Agendamento' : key === 'cadastro' ? 'Cadastro' : key === 'trucks' ? 'Frota' : key === 'exceptions' ? 'Bloqueios' : label}</small></button>)}
+          {([['home', 'Início', 'home'], ['bookings', 'Agendamentos', 'calendar'], ['trucks', 'Caminhões', 'trucks'], ['settings', 'Perfil', 'user']] as Array<[string, string, string]>).map(([key, label, icon]) => <button key={key} className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setSection(key); setMobileMenuOpen(false); }}><span><SADIcon name={icon} size={22} /></span><small>{label}</small></button>)}
         </nav>
         <main className="content">
           {error && <div className="alert alert-error" role="alert">{error}<button onClick={() => setError('')} aria-label="Fechar">×</button></div>}
@@ -310,74 +307,47 @@ function Login({ onLogin, onRegister, error }: { onLogin: (email: string, passwo
 
   return (
     <main className="login-screen">
-      {/* Left showcase — Trucks illustration */}
-      <section className="login-showcase" aria-hidden="true">
-        <div className="login-brand">
-          <div className="wordmark">
-            <span className="main">REVEST</span>
-            <small className="sub">ACABAMENTOS</small>
-          </div>
-        </div>
-        <div className="login-copy">
-          <h1>Agendamento de descarga para operações logísticas</h1>
-          <p>Dashboard unificado para gerenciar frota, motoristas, agendamentos e documentos fiscais.</p>
-        </div>
-        <img className="login-showcase-img" src={loginImage} alt="Caminhões REVEST" aria-label="Caminhões REVEST" />
+      <section className="login-photo">
+        <img src={loginImage} alt="Caminhão REVEST Acabamentos em frente ao centro de distribuição" />
+        <div className="login-badge"><strong>SAD — Sistema de Agendamento de Descarga</strong>Agende a descarga do seu caminhão em poucos minutos.</div>
       </section>
-
-      {/* Right card — Login form */}
-      <section className="login-card-wrapper">
-        <div className="card login-card">
-          <div className="login-header">
-            <a className="brand login-brand" href="#" aria-label="REVEST SAD - Início">
-              <span className="brand-mark">R</span>
-              <span className="brand-text">SAD <strong>Logística</strong></span>
-            </a>
-            <p className="label">Portal de agendamento</p>
-          </div>
-          <h1>{mode === 'login' ? 'Acessar conta' : 'Criar conta'}</h1>
-          <p className="muted">Use seu e-mail corporativo para entrar no dashboard.</p>
-          <form onSubmit={submit} className="form-stack">
-            {mode === 'register' && (
-              <label className="label">Nome da empresa<input name="companyName" type="text" autoComplete="organization" minLength={2} maxLength={200} placeholder="Sua empresa" required /></label>
-            )}
-            <label className="label">E-mail<input name="email" type="email" placeholder="contato@empresa.com" autoComplete="username" maxLength={254} required /></label>
-            <label className="label">Senha<input name="password" type="password" placeholder="Mínimo 12 caracteres" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'register' ? 12 : undefined} maxLength={256} required /></label>
-            {mode === 'login' && (
-              <div className="login-options">
-                <label className="checkbox-label"><input type="checkbox" name="remember" defaultChecked /> Lembrar-me</label>
-                <a href="#recuperar" onClick={e => { e.preventDefault(); alert('Contate o suporte ou o administrador da empresa.'); }}>Esqueceu a senha?</a>
-              </div>
-            )}
-            {error && <div className="alert alert-error" role="alert">{error}</div>}
-            <button className="button button-primary button-full" disabled={submitting} type="submit">
-              {submitting ? (mode === 'login' ? 'Entrando…' : 'Criando conta…') : mode === 'login' ? 'Entrar' : 'Criar conta'}
-            </button>
-          </form>
-          <p className="login-switch">{mode === 'login' ? 'Não tem acesso? ' : 'Já tem conta? '}<button type="button" className="button button-quiet" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Cadastrar empresa' : 'Entrar'}</button></p>
-        </div>
+      <section className="login-side">
+        <form onSubmit={submit} className="login-card">
+          <div className="login-logo">REVEST<small>ACABAMENTOS</small></div>
+          <h1><span className="iconbox sm"><SADIcon name="calendar" size={18} /></span>{mode === 'login' ? 'Entrar na sua conta' : 'Criar conta da empresa'}</h1>
+          <p className="login-sub">{mode === 'login' ? 'Faça login para acessar seus agendamentos.' : 'Cadastre sua empresa para agendar descargas.'}</p>
+          {mode === 'register' && (
+            <label className="field">Nome da empresa<input className="input" name="companyName" type="text" autoComplete="organization" minLength={2} maxLength={200} placeholder="Sua empresa" required /></label>
+          )}
+          <label className="field">E-mail<input className="input" name="email" type="email" placeholder="empresa@exemplo.com.br" autoComplete="username" maxLength={254} required /></label>
+          <label className="field">Senha<input className="input" name="password" type="password" placeholder="••••••••" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'register' ? 12 : undefined} maxLength={256} required />{mode === 'register' && <small className="field-hint">Mínimo de 12 caracteres.</small>}</label>
+          {mode === 'login' && (
+            <div className="login-row">
+              <label className="check"><input type="checkbox" name="remember" defaultChecked /> Lembrar-me</label>
+              <a href="#recuperar" onClick={e => { e.preventDefault(); alert('Contate o suporte ou o administrador da empresa.'); }}>Esqueceu a senha?</a>
+            </div>
+          )}
+          {error && <div className="alert alert-error" role="alert">{error}</div>}
+          <button className="button button-primary button-full" disabled={submitting} type="submit">
+            {submitting ? (mode === 'login' ? 'Entrando…' : 'Criando conta…') : mode === 'login' ? 'Entrar' : 'Criar conta'}
+          </button>
+          <p className="login-foot">{mode === 'login' ? 'Não tem uma conta? ' : 'Já tem conta? '}<button type="button" className="text-link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Solicitar acesso' : 'Entrar'}</button></p>
+        </form>
       </section>
     </main>
   );
 }
 
-function PageTitle({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: React.ReactNode }) {
-  return (
-    <div className="page-title">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        {description && <p className="muted">{description}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-function Panel({ title, children, className = '' }: { title?: string; children: React.ReactNode; className?: string }) {
+function Panel({ title, subtitle, icon, action, children, className = '' }: { title?: string; subtitle?: string; icon?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={`panel card-screen ${className}`}>
-      {title && <h2>{title}</h2>}
+      {title && (
+        <div className="card-head">
+          {icon && <span className="iconbox"><SADIcon name={icon} size={22} /></span>}
+          <div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
+          {action && <><span className="spacer" />{action}</>}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -385,12 +355,12 @@ function Panel({ title, children, className = '' }: { title?: string; children: 
 
 function MetricCard({ icon, label, value, note }: { icon: string; label: string; value: string; note: string }) {
   return (
-    <div className="metric-card metric-card-compact">
-      <span className="metric-icon yellow-box-sm"><SADIcon name={icon} size={16} /></span>
-      <div className="metric-data">
-        <p className="metric-label">{label}</p>
-        <strong className="metric-value">{value}</strong>
-        <small className="metric-subtext">{note}</small>
+    <div className="metric">
+      <span className="iconbox"><SADIcon name={icon} size={22} /></span>
+      <div>
+        <div className="metric-t">{label}</div>
+        <div className="metric-n">{value}</div>
+        <div className="metric-d neutral">{note}</div>
       </div>
     </div>
   );
@@ -424,13 +394,13 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [details, setDetails] = useState<BookingDetailsData | null>(null);
   const [reschedulingId, setReschedulingId] = useState('');
-  const [bookingView, setBookingView] = useState<'calendar' | 'list'>('calendar');
+  const [bookingView, setBookingView] = useState<'calendar' | 'list'>('list');
   const [bookingSearch, setBookingSearch] = useState('');
   const [bookingStatusFilter, setBookingStatusFilter] = useState('');
   const [bookingFromFilter, setBookingFromFilter] = useState('');
   const [bookingToFilter, setBookingToFilter] = useState('');
   const [bookingPage, setBookingPage] = useState(1);
-  const [bookingStep, setBookingStep] = useState(2);
+  const [bookingStep, setBookingStep] = useState(1);
   const [bookingReview, setBookingReview] = useState<Record<string, string>>({});
   const [xmlFile, setXmlFile] = useState<File | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -475,15 +445,17 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
       void loadFleet();
     }
     if (['bookings', 'invoices', 'upload'].includes(section)) void loadBookings();
-    if (['cadastro', 'fleet', 'trucks', 'drivers'].includes(section)) void loadFleet();
+    if (['cadastro', 'fleet', 'trucks', 'drivers', 'settings'].includes(section)) void loadFleet();
     if (section === 'home') {
       void loadBookings();
       void loadFleet();
+      const today = dateValue(new Date());
+      void loadSlots(today, today);
     }
   }, [section, refresh, fleetRefresh, agendaMonth]);
 
   const finishBooking = (booking: { id: string; protocol: string }) => {
-    bookingForm.current?.reset(); setBookingStep(2); setBookingReview({}); setXmlFile(null); setPdfFile(null); setXmlUploadState(''); setPdfUploadState(''); setPendingUpload(null); setIdempotencyKey(crypto.randomUUID()); setSelected(''); setRefresh(value => value + 1);
+    bookingForm.current?.reset(); setBookingStep(1); setBookingReview({}); setXmlFile(null); setPdfFile(null); setXmlUploadState(''); setPdfUploadState(''); setPendingUpload(null); setIdempotencyKey(crypto.randomUUID()); setSelected(''); setRefresh(value => value + 1);
     onNotice(`Agendamento confirmado. Protocolo ${booking.protocol}`);
   };
 
@@ -524,6 +496,7 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
   };
 
   const advanceBooking = (nextStep: number) => {
+    if (nextStep > bookingStep && bookingStep === 1 && !selected) { onError('Selecione um dia e um horário disponível para continuar.'); return; }
     if (nextStep > bookingStep) {
       const currentStage = bookingForm.current?.querySelector<HTMLElement>(`[data-booking-stage="${bookingStep}"]`);
       const fields = currentStage?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea');
@@ -552,176 +525,214 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
   const selectedDateSlots = selectedCalendarDay?.slots ?? slotsData.slots.filter(slot => slot.localDate === selectedDate);
   const filteredBookings = bookings.filter(booking => {
     const query = bookingSearch.trim().toLocaleLowerCase('pt-BR');
-    const searchable = `${booking.protocol} ${booking.plate} ${booking.invoice_number}`.toLocaleLowerCase('pt-BR');
+    const searchable = `${booking.protocol} ${booking.plate} ${booking.invoice_number} ${booking.driver_name}`.toLocaleLowerCase('pt-BR');
     const date = booking.starts_at.slice(0, 10);
     return (!query || searchable.includes(query)) && (!bookingStatusFilter || booking.status === bookingStatusFilter) && (!bookingFromFilter || date >= bookingFromFilter) && (!bookingToFilter || date <= bookingToFilter);
   });
   const bookingPageCount = Math.max(1, Math.ceil(filteredBookings.length / 5));
-  const bookingSteps: Array<[string, number]> = [['Data e horário', 1], ['Veículo e motorista', 2], ['Nota fiscal', 3], ['Confirmação', 4]];
+  const bookingSteps: Array<[string, number]> = [['Dados da carga', 1], ['Veículo e motorista', 2], ['Nota fiscal', 3], ['Confirmação', 4]];
 
   return (
     <>
       {section === 'home' && (
-        <div className="company-home">
-          <PageTitle eyebrow="INÍCIO" title={companyProfile?.name ?? 'Sua empresa'} description="Consulte os dias disponíveis e acompanhe os dados da sua operação." action={<button className="button button-primary" onClick={() => onNavigate('agenda')}>Novo agendamento</button>} />
-          <div className="metrics-grid">
-            <MetricCard icon="bookings" label="Agendamentos de hoje" value={bookings.filter(b => b.starts_at.slice(0,10) === dateValue(new Date()) && b.status === 'confirmed').length.toString()} note="confirmados" />
-            <MetricCard icon="agenda" label="Vagas disponíveis" value={slotsData.slots.filter(s => s.status !== 'blocked' && s.status !== 'full' && new Date(s.startsAt).toDateString() === new Date().toDateString()).reduce((a,s) => a + (s.remaining ?? 0), 0).toString()} note="para hoje" />
-            <MetricCard icon="trucks" label="Caminhões cadastrados" value={trucks.length.toString()} note="todas as empresas" />
-            <MetricCard icon="drivers" label="Motoristas cadastrados" value={drivers.length.toString()} note="todas as empresas" />
-          </div>
-          <div className="company-home-calendar"><AppointmentsCalendar refresh={refresh} onDetails={showDetails} /></div>
+        <div className="dash-main">
+          <Panel title="Painel da Empresa" subtitle={companyProfile?.name ? `Resumo da operação · ${companyProfile.name}` : 'Resumo da sua operação'} icon="gauge">
+            <div className="metrics">
+              <MetricCard icon="calendar" label="Agendamentos hoje" value={bookings.filter(b => b.starts_at.slice(0, 10) === dateValue(new Date()) && b.status === 'confirmed').length.toString()} note="confirmados" />
+              <MetricCard icon="trucks" label="Vagas disponíveis" value={slotsData.slots.filter(slot => slot.status !== 'blocked' && slot.status !== 'full' && new Date(slot.startsAt).toDateString() === new Date().toDateString()).reduce((a, slot) => a + (slot.remaining ?? 0), 0).toString()} note="para hoje" />
+              <MetricCard icon="trucks" label="Total de caminhões" value={trucks.length.toString()} note="cadastrados" />
+              <MetricCard icon="user" label="Motoristas cadastrados" value={drivers.length.toString()} note="ativos" />
+            </div>
+            <div className="card-head mini-head">
+              <h3>Próximos agendamentos</h3>
+              <span className="spacer" />
+              <button className="text-link" onClick={() => onNavigate('bookings')}>Ver todos →</button>
+            </div>
+            {bookings.filter(b => b.status === 'confirmed' && new Date(b.starts_at).getTime() >= Date.now() - 86400000).length ? (
+              <table className="mini-table">
+                <thead><tr><th>Horário</th><th>Caminhão</th><th className="hide-m">Motorista</th><th>Status</th></tr></thead>
+                <tbody>
+                  {bookings.filter(b => b.status === 'confirmed' && new Date(b.starts_at).getTime() >= Date.now() - 86400000).slice(0, 4).map(b => (
+                    <tr key={b.id}>
+                      <td><b>{new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(b.starts_at))}</b><br /><small className="muted">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(b.starts_at))}</small></td>
+                      <td className="plate">{b.plate}</td>
+                      <td className="hide-m">{b.driver_name}</td>
+                      <td><span className={`pill ${b.status}`}>{bookingStatusLabel(b.status)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="empty-state">Nenhum agendamento próximo. <button className="text-link" onClick={() => onNavigate('agenda')}>Criar o primeiro agendamento</button></div>
+            )}
+          </Panel>
+          <AppointmentsCalendar compact refresh={refresh} onDetails={showDetails} onPickSlot={() => onNavigate('agenda')} />
           {details && <BookingDetails detail={details} onClose={() => setDetails(null)} onDeleteDocument={async id => { await api(`/api/v1/bookings/${details.booking.id}/documents/${id}`, { method: 'DELETE' }); await showDetails(details.booking.id); onNotice('Documento removido e registrado na auditoria.'); }} />}
         </div>
       )}
 
       {section === 'agenda' && (
-        <>
-          <PageTitle eyebrow="PORTAL DA EMPRESA" title="Agendar descarga" description="Escolha uma data e um horário com capacidade disponível." />
-          <Panel title="Disponibilidade">
-            <div className="calendar-toolbar">
-              <span className="calendar-month">{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(agendaMonth)}</span>
-              <div className="calendar-actions">
-                <button className="button button-quiet" aria-label="Mês anterior" onClick={() => setAgendaMonth(new Date(agendaYear, agendaMonthIndex - 1, 1))}>‹</button>
-                <button className="button button-secondary" onClick={() => { const today = new Date(); setAgendaMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setSelectedDate(dateValue(today)); }}>Hoje</button>
-                <button className="button button-quiet" aria-label="Próximo mês" onClick={() => setAgendaMonth(new Date(agendaYear, agendaMonthIndex + 1, 1))}>›</button>
-              </div>
-            </div>
-            <div className="calendar-legend" aria-label="Legenda de disponibilidade">
-              <span className="legend-item"><i className="legend-dot available" />Disponível</span>
-              <span className="legend-item"><i className="legend-dot partial" />Parcial</span>
-              <span className="legend-item"><i className="legend-dot full" />Lotado</span>
-              <span className="legend-item"><i className="legend-dot closed" />Sem atendimento</span>
-            </div>
-            <div className="calendar-grid" role="grid" aria-label="Calendário de agendamento">
-              {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((label, index) => <div className="calendar-weekday" role="columnheader" key={`${label}-${index}`} data-abbr={label}>{label}</div>)}
-              {agendaDates.map(date => {
-                const key = dateValue(date);
-                const day = slotsData.days.find(item => item.date === key);
-                const inMonth = date.getMonth() === agendaMonthIndex;
-                const status = day?.status ?? 'no-schedule';
-                const statusLabels = {
-                  'no-schedule': 'Sem agenda',
-                  'no-service': 'Sem atendimento',
-                  closed: 'Exceção fechada',
-                  available: 'Disponível',
-                  partial: 'Parcialmente ocupada',
-                  full: 'Lotada',
-                  blocked: 'Bloqueado'
-                };
-                return <button key={key} type="button" role="gridcell" aria-pressed={selectedDate === key} aria-label={`${key}: ${statusLabels[status]}, ${day?.remaining ?? 0} vagas`} className={`calendar-day ${inMonth ? '' : 'outside-month'} ${selectedDate === key ? 'selected-day' : ''} ${status === 'available' || status === 'partial' ? 'has-availability' : ''} day-${status}`} onClick={() => { if (!inMonth) setAgendaMonth(new Date(date.getFullYear(), date.getMonth(), 1)); setSelectedDate(key); setSelected(''); }}><span className="calendar-day-number">{date.getDate()}</span><span className="calendar-day-status">{statusLabels[status]}</span>{day?.slots.length ? <span className="calendar-availability-count">{day.remaining}/{day.capacity} vagas</span> : null}</button>;
-              })}
-            </div>
-            <p className="muted small booking-calendar-hint">Dias com ponto têm horários disponíveis. Selecione uma data para ver as vagas.</p>
-            <div className="inline-fields">
-              <label>De<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
-              <label>Até<input type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
-              <button className="button button-secondary" onClick={() => void loadSlots()}>Consultar horários</button>
-            </div>
-            {!slotsData.configured && <div className="empty-state">A agenda ainda não está configurada para o período. Entre em contato com o administrador.</div>}
-            {slotsData.configured && slotsData.slots.length === 0 && <div className="empty-state">Não há horários de atendimento neste período.</div>}
-            <h3 className="selected-date-heading">Horários de {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date(`${selectedDate}T12:00:00`))}</h3>
-            <div className="slot-grid">
-              {selectedDateSlots.map(slot => (
-                <button key={slot.id} disabled={slot.status === 'full' || slot.status === 'blocked'} className={`slot-card ${selected === slot.id ? 'chosen' : ''} status-${slot.status}`} onClick={() => { setSelected(slot.id); setBookingStep(2); }}>
-                  <span className="slot-card-date">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: slot.timezone ?? undefined }).format(new Date(slot.startsAt))}</span>
-                  <b className="slot-card-time">{new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: slot.timezone ?? undefined }).format(new Date(slot.startsAt))}</b>
-                  <span className="slot-card-capacity">{slot.status === 'blocked' ? 'Bloqueado' : slot.status === 'full' ? 'Lotado' : `${slot.remaining ?? slot.capacity - slot.occupied} vaga(s)`}</span>
-                </button>
-              ))}
-            </div>
-            {slotsData.configured && selectedDateSlots.length === 0 && (
-              <div className="empty-state">
-                {selectedCalendarDay?.blocked
-                  ? 'Esta data está bloqueada para agendamentos.'
-                  : selectedCalendarDay?.configured
-                    ? 'Não há expediente configurado para esta data. Consulte o administrador da agenda.'
-                    : 'A agenda ainda não está publicada para esta data.'}
-              </div>
-            )}
-          </Panel>
-          {selected && (
-            <Panel title="Dados do agendamento">
-              <ol className="booking-stepper" aria-label="Etapas do agendamento">
-                {bookingSteps.map(([label, step]) => <li key={step} className={bookingStep === step ? 'current' : bookingStep > step ? 'complete' : ''}><button type="button" disabled={step > bookingStep || (Boolean(pendingUpload) && step < 4)} aria-current={bookingStep === step ? 'step' : undefined} onClick={() => advanceBooking(step)}><span>{bookingStep > step ? '✓' : step}</span>{label}</button></li>)}
-              </ol>
-              <form ref={bookingForm} className="form-grid" onSubmit={createBooking}>
-                <fieldset className="wide booking-data booking-stage" data-booking-stage="2" hidden={bookingStep !== 2} disabled={Boolean(pendingUpload)}>
-                  <legend>Veículo e motorista</legend>
-                  <div className="form-grid">
-                    <label>Caminhão<select name="truckId" required defaultValue=""><option value="" disabled>Selecione</option>{trucks.map(t => <option key={t.id} value={t.id}>{t.plate}</option>)}</select></label>
-                    <label>Motorista<select name="driverId" required defaultValue=""><option value="" disabled>Selecione</option>{drivers.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
-                  </div>
-                </fieldset>
-                <fieldset className="wide booking-data booking-stage" data-booking-stage="3" hidden={bookingStep !== 3} disabled={Boolean(pendingUpload)}>
-                  <legend>Carga e nota fiscal</legend>
-                  <div className="form-grid">
-                    <label>Número da nota fiscal<input name="invoiceNumber" required maxLength={64} /></label>
-                    <label>Série<input name="invoiceSeries" maxLength={32} /></label>
-                    <label className="wide">Chave de acesso<input name="invoiceKey" maxLength={64} /></label>
-                    <label className="wide">Observações<textarea name="notes" maxLength={2000} rows={2} /></label>
-                  </div>
-                </fieldset>
-                <section className="wide document-upload-section booking-stage" data-booking-stage="4" hidden={bookingStep !== 4}>
-                  <h3>Revisão do agendamento</h3>
-                  <dl className="booking-review-grid">
-                    <div><dt>Data e horário</dt><dd>{selectedDate} · {fmt(selectedDateSlots.find(slot => slot.id === selected)?.startsAt ?? '')}</dd></div>
-                    <div><dt>Veículo</dt><dd>{trucks.find(item => item.id === bookingReview.truckId)?.plate ?? '—'}</dd></div>
-                    <div><dt>Motorista</dt><dd>{drivers.find(item => item.id === bookingReview.driverId)?.name ?? '—'}</dd></div>
-                    <div><dt>Nota fiscal</dt><dd>{bookingReview.invoiceNumber || '—'}</dd></div>
-                  </dl>
-                  <h3>Documentos da nota fiscal</h3>
-                  <p className="muted small">Envie até um XML e um PDF neste agendamento. Cada arquivo pode ter até 10 MiB. Os documentos são opcionais e ficam privados.</p>
-                  <label>
-                    Arquivo XML
-                    <input ref={xmlInput} type="file" accept=".xml,application/xml,text/xml" onChange={e => { setXmlFile(e.currentTarget.files?.[0] ?? null); setXmlUploadState(''); }} />
-                    <span className="file-meta" aria-live="polite">{xmlFile ? `${xmlFile.name} · ${formatFileSize(xmlFile.size)}` : 'Nenhum XML selecionado'}{xmlUploadState ? ` · ${xmlUploadState}` : ''}</span>
-                    {xmlFile && <button className="danger-link file-remove" type="button" onClick={() => { setXmlFile(null); if (xmlInput.current) xmlInput.current.value = ''; setXmlUploadState('Arquivo removido da fila.'); }}>Remover XML pendente</button>}
-                  </label>
-                  <label>
-                    Arquivo PDF
-                    <input ref={pdfInput} type="file" accept=".pdf,application/pdf" onChange={e => { setPdfFile(e.currentTarget.files?.[0] ?? null); setPdfUploadState(''); }} />
-                    <span className="file-meta" aria-live="polite">{pdfFile ? `${pdfFile.name} · ${formatFileSize(pdfFile.size)}` : 'Nenhum PDF selecionado'}{pdfUploadState ? ` · ${pdfUploadState}` : ''}</span>
-                    {pdfFile && <button className="danger-link file-remove" type="button" onClick={() => { setPdfFile(null); if (pdfInput.current) pdfInput.current.value = ''; setPdfUploadState('Arquivo removido da fila.'); }}>Remover PDF pendente</button>}
-                  </label>
-                </section>
-                <div className="wide booking-stage-actions">
-                  {pendingUpload && <p className="muted" role="status">Reserva criada: {pendingUpload.protocol}. Os dados estão preservados; reenvie somente os documentos pendentes.</p>}
-                  {bookingStep > 2 && bookingStep < 4 && <button key="back" className="button button-secondary" type="button" onClick={() => advanceBooking(bookingStep - 1)}>Voltar</button>}
-                  {bookingStep < 4 && <button key="next" className="button button-primary" type="button" onClick={() => advanceBooking(bookingStep + 1)}>Próximo</button>}
-                  <button key="submit" className="button button-primary" disabled={busy} hidden={bookingStep !== 4} formNoValidate>{busy ? (pendingUpload ? 'Enviando documentos…' : 'Confirmando…') : pendingUpload ? 'Tentar envio de documentos' : 'Confirmar agendamento'}</button>
+        <Panel title="Novo Agendamento" subtitle="Preencha os dados para agendar a descarga do caminhão." icon="calendar" className="booking-panel">
+          <div className="steps" aria-label="Etapas do agendamento">
+            {bookingSteps.map(([label, step]) => (
+              <button key={step} type="button" className={`step ${bookingStep === step ? 'active' : bookingStep > step ? 'done' : ''}`} disabled={step > bookingStep || (Boolean(pendingUpload) && step < 4)} aria-current={bookingStep === step ? 'step' : undefined} onClick={() => advanceBooking(step)}>
+                <i>{bookingStep > step ? '✓' : step}</i>{label}
+              </button>
+            ))}
+          </div>
+          <form ref={bookingForm} onSubmit={createBooking}>
+            <fieldset className="booking-stage" data-booking-stage="1" hidden={bookingStep !== 1}>
+              <div className="cal-head">
+                <select aria-label="Mês" value={`${agendaYear}-${agendaMonthIndex}`} onChange={event => { const [y, m] = event.target.value.split('-').map(Number); setAgendaMonth(new Date(y, m, 1)); }}>
+                  {Array.from({ length: 12 }, (_, index) => new Date(new Date().getFullYear(), new Date().getMonth() + index, 1)).map(option => <option key={dateValue(option)} value={`${option.getFullYear()}-${option.getMonth()}`}>{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(option)}</option>)}
+                </select>
+                <div className="legend">
+                  <span><i className="dot g" />Disponível</span>
+                  <span><i className="dot y" />Parcial</span>
+                  <span><i className="dot r" />Bloqueado</span>
                 </div>
-              </form>
-            </Panel>
-          )}
-        </>
+              </div>
+              <div className="cal booking-cal" role="group" aria-label="Dias do mês">
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(label => <span className="dow" key={label}>{label}</span>)}
+                {agendaDates.map(date => {
+                  const key = dateValue(date);
+                  const day = slotsData.days.find(item => item.date === key);
+                  const inMonth = date.getMonth() === agendaMonthIndex;
+                  const status: string = day?.status ?? 'no-schedule';
+                  const dot = status === 'available' ? 'g' : status === 'partial' ? 'y' : status === 'full' || status === 'blocked' || status === 'closed' ? 'r' : '';
+                  return (
+                    <button key={key} type="button" aria-pressed={selectedDate === key} aria-label={`${key}: ${day?.remaining ?? 0} vagas`} className={`${selectedDate === key ? 'sel' : ''} ${inMonth ? '' : 'muted'}`} onClick={() => { if (!inMonth) setAgendaMonth(new Date(date.getFullYear(), date.getMonth(), 1)); setSelectedDate(key); setSelected(''); }}>
+                      {date.getDate()}
+                      {dot && <i className={`dot ${dot}`} />}
+                    </button>
+                  );
+                })}
+              </div>
+              {!slotsData.configured && <div className="empty-state">A agenda ainda não está configurada para o período. Entre em contato com o administrador.</div>}
+              {slotsData.configured && slotsData.slots.length === 0 && <div className="empty-state">Não há horários de atendimento neste período.</div>}
+              <p className="slots-title">Horários disponíveis para {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(`${selectedDate}T12:00:00`))}</p>
+              {selectedDateSlots.length > 0 ? (
+                <div className="slots">
+                  {selectedDateSlots.map(slot => (
+                    <button key={slot.id} type="button" disabled={slot.status === 'full' || slot.status === 'blocked'} className={`slot ${selected === slot.id ? 'picked' : ''} ${slot.status === 'full' ? 'full' : slot.status === 'blocked' ? 'blocked' : ''}`} title={slot.status === 'blocked' ? 'Bloqueado' : slot.status === 'full' ? 'Lotado' : `${slot.remaining ?? slot.capacity - slot.occupied} vaga(s)`} onClick={() => setSelected(slot.id)}>
+                      {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: slot.timezone ?? undefined }).format(new Date(slot.startsAt))}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                slotsData.configured && <div className="empty-state">{selectedCalendarDay?.blocked ? 'Esta data está bloqueada para agendamentos.' : selectedCalendarDay?.configured ? 'Não há expediente configurado para esta data. Consulte o administrador da agenda.' : 'A agenda ainda não está publicada para esta data.'}</div>
+              )}
+              <details className="range-details">
+                <summary>Consultar outro período</summary>
+                <div className="inline-fields">
+                  <label>De<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label>
+                  <label>Até<input type="date" value={to} onChange={e => setTo(e.target.value)} /></label>
+                  <button type="button" className="button button-secondary" onClick={() => void loadSlots()}>Consultar horários</button>
+                </div>
+              </details>
+            </fieldset>
+
+            <fieldset className="booking-stage" data-booking-stage="2" hidden={bookingStep !== 2} disabled={Boolean(pendingUpload)}>
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="booking-truck">Caminhão <span className="req">*</span></label>
+                  <select className="input" id="booking-truck" name="truckId" required defaultValue=""><option value="" disabled>Selecione</option>{trucks.map(t => <option key={t.id} value={t.id}>{t.plate}</option>)}</select>
+                  <button type="button" className="add-link" onClick={() => onNavigate('trucks')}>+ Cadastrar caminhão</button>
+                  {trucks.length === 0 && <p className="field-hint">Nenhum caminhão cadastrado ainda — cadastre para continuar.</p>}
+                </div>
+                <div className="field">
+                  <label htmlFor="booking-driver">Motorista <span className="req">*</span></label>
+                  <select className="input" id="booking-driver" name="driverId" required defaultValue=""><option value="" disabled>Selecione</option>{drivers.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+                  <button type="button" className="add-link" onClick={() => onNavigate('drivers')}>+ Cadastrar motorista</button>
+                  {drivers.length === 0 && <p className="field-hint">Nenhum motorista cadastrado ainda — cadastre para continuar.</p>}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className="booking-stage" data-booking-stage="3" hidden={bookingStep !== 3} disabled={Boolean(pendingUpload)}>
+              <div className="form-grid">
+                <div className="field"><label htmlFor="booking-invoice">Número da nota fiscal <span className="req">*</span></label><input className="input" id="booking-invoice" name="invoiceNumber" required maxLength={64} /></div>
+                <div className="field"><label htmlFor="booking-series">Série</label><input className="input" id="booking-series" name="invoiceSeries" maxLength={32} /></div>
+                <div className="field full"><label htmlFor="booking-key">Chave de acesso</label><input className="input" id="booking-key" name="invoiceKey" maxLength={64} /></div>
+                <div className="field full"><label htmlFor="booking-notes">Observações</label><textarea className="input" id="booking-notes" name="notes" maxLength={2000} rows={2} /></div>
+              </div>
+              <div className="document-upload-section">
+                <label className="upload-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) { setXmlFile(file); setXmlUploadState(''); } }}>
+                  <SADIcon name="upload" size={40} />
+                  <b>Arquivo XML da nota fiscal</b>
+                  <span>Arraste aqui ou clique para selecionar · máximo 10 MiB</span>
+                  <input ref={xmlInput} type="file" accept=".xml,application/xml,text/xml" onChange={e => { setXmlFile(e.currentTarget.files?.[0] ?? null); setXmlUploadState(''); }} />
+                  <span className="file-meta" aria-live="polite">{xmlFile ? `${xmlFile.name} · ${formatFileSize(xmlFile.size)}` : 'Nenhum XML selecionado'}{xmlUploadState ? ` · ${xmlUploadState}` : ''}</span>
+                  {xmlFile && <button className="danger-link file-remove" type="button" onClick={event => { event.preventDefault(); setXmlFile(null); if (xmlInput.current) xmlInput.current.value = ''; setXmlUploadState('Arquivo removido da fila.'); }}>Remover XML pendente</button>}
+                </label>
+                <label className="upload-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) { setPdfFile(file); setPdfUploadState(''); } }}>
+                  <SADIcon name="upload" size={40} />
+                  <b>Arquivo PDF da nota fiscal</b>
+                  <span>Arraste aqui ou clique para selecionar · máximo 10 MiB</span>
+                  <input ref={pdfInput} type="file" accept=".pdf,application/pdf" onChange={e => { setPdfFile(e.currentTarget.files?.[0] ?? null); setPdfUploadState(''); }} />
+                  <span className="file-meta" aria-live="polite">{pdfFile ? `${pdfFile.name} · ${formatFileSize(pdfFile.size)}` : 'Nenhum PDF selecionado'}{pdfUploadState ? ` · ${pdfUploadState}` : ''}</span>
+                  {pdfFile && <button className="danger-link file-remove" type="button" onClick={event => { event.preventDefault(); setPdfFile(null); if (pdfInput.current) pdfInput.current.value = ''; setPdfUploadState('Arquivo removido da fila.'); }}>Remover PDF pendente</button>}
+                </label>
+              </div>
+              <p className="field-hint">Os documentos são opcionais e ficam privados. A nota fiscal pode ser anexada agora ou depois, na tela de detalhes do agendamento.</p>
+            </fieldset>
+
+            <section className="booking-stage" data-booking-stage="4" hidden={bookingStep !== 4}>
+              <div className="summary">
+                <div><span>Data e horário</span><b>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(`${selectedDate}T12:00:00`))}{selectedDateSlots.find(slot => slot.id === selected) ? ` · ${new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(selectedDateSlots.find(slot => slot.id === selected)!.startsAt))}` : ''}</b></div>
+                <div><span>Caminhão</span><b>{trucks.find(item => item.id === bookingReview.truckId)?.plate ?? '—'}</b></div>
+                <div><span>Motorista</span><b>{drivers.find(item => item.id === bookingReview.driverId)?.name ?? '—'}</b></div>
+                <div><span>Nota fiscal</span><b>{bookingReview.invoiceNumber || '—'}{bookingReview.invoiceSeries ? ` · Série ${bookingReview.invoiceSeries}` : ''}</b></div>
+                <div><span>Documentos</span><b>{[xmlFile && 'XML', pdfFile && 'PDF'].filter(Boolean).join(' + ') || 'Nenhum anexado'}</b></div>
+              </div>
+              {pendingUpload && <p className="muted" role="status">Reserva criada: {pendingUpload.protocol}. Os dados estão preservados; reenvie somente os documentos pendentes.</p>}
+            </section>
+
+            <div className="form-actions">
+              {bookingStep === 1
+                ? <button className="button button-ghost" type="button" onClick={() => onNavigate('home')}>Cancelar</button>
+                : <button className="button button-ghost" type="button" disabled={Boolean(pendingUpload)} onClick={() => advanceBooking(bookingStep - 1)}>Voltar</button>}
+              {bookingStep < 4 && <button className="button button-primary" type="button" onClick={() => advanceBooking(bookingStep + 1)}>Próximo</button>}
+              <button className="button button-primary" disabled={busy} hidden={bookingStep !== 4} formNoValidate>{busy ? (pendingUpload ? 'Enviando documentos…' : 'Confirmando…') : pendingUpload ? 'Tentar envio de documentos' : 'Confirmar agendamento'}</button>
+            </div>
+          </form>
+        </Panel>
       )}
 
       {section === 'bookings' && (
         <>
-          <PageTitle eyebrow="PORTAL DA EMPRESA" title="Meus agendamentos" description="Consulte disponibilidade mensal, protocolos, documentos e histórico." action={<button className="button button-secondary" onClick={() => setRefresh(value => value + 1)}>Atualizar</button>} />
-          <div className="view-toggle" role="group" aria-label="Visualização de agendamentos">
-            <button className={`button ${bookingView === 'calendar' ? 'button-primary' : 'button-quiet'}`} aria-pressed={bookingView === 'calendar'} onClick={() => setBookingView('calendar')}>Calendário</button>
-            <button className={`button ${bookingView === 'list' ? 'button-primary' : 'button-quiet'}`} aria-pressed={bookingView === 'list'} onClick={() => setBookingView('list')}>Lista</button>
-          </div>
-          {bookingView === 'calendar' ? (
-            <AppointmentsCalendar refresh={refresh} onDetails={showDetails} />
-          ) : (
-            <Panel title="Meus agendamentos">
-              <div className="booking-filter-toolbar">
-                <label>Status<select value={bookingStatusFilter} onChange={event => { setBookingStatusFilter(event.target.value); setBookingPage(1); }}><option value="">Todos os status</option><option value="confirmed">Confirmado</option><option value="pending">Pendente</option><option value="cancelled">Cancelado</option></select></label>
-                <label>De<input type="date" value={bookingFromFilter} onChange={event => { setBookingFromFilter(event.target.value); setBookingPage(1); }} /></label>
-                <label>Até<input type="date" value={bookingToFilter} onChange={event => { setBookingToFilter(event.target.value); setBookingPage(1); }} /></label>
-                <label className="booking-search">Pesquisar<input type="search" value={bookingSearch} onChange={event => { setBookingSearch(event.target.value); setBookingPage(1); }} placeholder="Protocolo, placa ou NF" /></label>
+          <Panel title="Meus Agendamentos" subtitle="Histórico e status dos seus agendamentos" icon="calendar"
+            action={<button className="button button-primary button-sm" onClick={() => onNavigate('agenda')}><SADIcon name="plus" size={16} />Novo Agendamento</button>}>
+            <div className="filters">
+              <select className="input" aria-label="Filtrar por status" value={bookingStatusFilter} onChange={event => { setBookingStatusFilter(event.target.value); setBookingPage(1); }}>
+                <option value="">Todos os status</option><option value="confirmed">Confirmado</option><option value="pending">Pendente</option><option value="cancelled">Cancelado</option>
+              </select>
+              <label className="filter-date">De<input className="input" type="date" value={bookingFromFilter} onChange={event => { setBookingFromFilter(event.target.value); setBookingPage(1); }} /></label>
+              <label className="filter-date">Até<input className="input" type="date" value={bookingToFilter} onChange={event => { setBookingToFilter(event.target.value); setBookingPage(1); }} /></label>
+              <input className="input grow" type="search" aria-label="Pesquisar" placeholder="Pesquisar protocolo, placa ou motorista…" value={bookingSearch} onChange={event => { setBookingSearch(event.target.value); setBookingPage(1); }} />
+              <div className="view-toggle" role="group" aria-label="Visualização de agendamentos">
+                <button className={`button button-sm ${bookingView === 'list' ? 'button-primary' : 'button-ghost'}`} aria-pressed={bookingView === 'list'} onClick={() => setBookingView('list')}>Lista</button>
+                <button className={`button button-sm ${bookingView === 'calendar' ? 'button-primary' : 'button-ghost'}`} aria-pressed={bookingView === 'calendar'} onClick={() => setBookingView('calendar')}>Calendário</button>
+                <button className="button button-ghost button-sm" onClick={() => setRefresh(value => value + 1)}>Atualizar</button>
               </div>
-              {filteredBookings.length ? (
+            </div>
+            {bookingView === 'list' && (filteredBookings.length ? (
+              <>
                 <BookingTable bookings={filteredBookings.slice((bookingPage - 1) * 5, bookingPage * 5)} onDetails={showDetails} onCancel={cancel} onReschedule={reschedule} />
-              ) : (
-                <div className="empty-state">Nenhum agendamento corresponde aos filtros.</div>
-              )}
-              {filteredBookings.length > 0 && <div className="booking-pagination"><span>{filteredBookings.length} agendamento(s)</span><div><button className="button button-quiet" disabled={bookingPage <= 1} onClick={() => setBookingPage(page => page - 1)}>Anterior</button><span>Página {bookingPage} de {bookingPageCount}</span><button className="button button-quiet" disabled={bookingPage >= bookingPageCount} onClick={() => setBookingPage(page => page + 1)}>Próxima</button></div></div>}
-            </Panel>
-          )}
+                <div className="pagination">
+                  <button aria-label="Página anterior" disabled={bookingPage <= 1} onClick={() => setBookingPage(page => page - 1)}>‹</button>
+                  {Array.from({ length: bookingPageCount }, (_, index) => index + 1).map(page => (
+                    <button key={page} className={page === bookingPage ? 'cur' : ''} aria-current={page === bookingPage ? 'page' : undefined} onClick={() => setBookingPage(page)}>{page}</button>
+                  ))}
+                  <button aria-label="Próxima página" disabled={bookingPage >= bookingPageCount} onClick={() => setBookingPage(page => page + 1)}>›</button>
+                  <span>Total: {filteredBookings.length} agendamento(s)</span>
+                </div>
+              </>
+            ) : (
+              <div className="empty-state">Nenhum agendamento encontrado com esses filtros. <button className="text-link" onClick={() => onNavigate('agenda')}>Criar novo agendamento</button></div>
+            ))}
+          </Panel>
+          {bookingView === 'calendar' && <AppointmentsCalendar refresh={refresh} onDetails={showDetails} />}
           {reschedulingId && (
             <ReschedulePanel bookingId={reschedulingId} onClose={() => setReschedulingId('')} onError={onError} onDone={() => { setReschedulingId(''); setRefresh(value => value + 1); onNotice('Agendamento reagendado.'); }} />
           )}
@@ -733,7 +744,6 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
 
       {section === 'calendar' && (
         <>
-          <PageTitle eyebrow="AGENDA" title="Calendário de disponibilidade" description="Consulte dias, horários e vagas liberadas para descarga." />
           <AppointmentsCalendar refresh={refresh} onDetails={showDetails} />
           {details && (
             <BookingDetails detail={details} onClose={() => setDetails(null)} onDeleteDocument={async id => { await api(`/api/v1/bookings/${details.booking.id}/documents/${id}`, { method: 'DELETE' }); await showDetails(details.booking.id); onNotice('Documento removido e registrado na auditoria.'); }} />
@@ -743,10 +753,10 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
 
       {section === 'invoices' && (
         <>
-          <PageTitle eyebrow="DOCUMENTOS" title="Notas fiscais" description="Acesse os documentos anexados aos seus agendamentos e baixe XML ou PDF." action={<button className="button button-primary" onClick={() => onNavigate('agenda')}>Novo agendamento</button>} />
-          <Panel title="Agendamentos">
+          <Panel title="Notas Fiscais" subtitle="Acesse os documentos anexados aos seus agendamentos e baixe XML ou PDF." icon="file"
+            action={<button className="button button-primary button-sm" onClick={() => onNavigate('agenda')}><SADIcon name="plus" size={16} />Novo Agendamento</button>}>
             <div className="table-wrap">
-              <table>
+              <table className="mini-table">
                 <thead>
                   <tr><th>Protocolo</th><th>Data</th><th>Nota fiscal</th><th>Caminhão</th><th>Status</th><th>Download Direto</th><th>Ação</th></tr>
                 </thead>
@@ -764,7 +774,7 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
                           <button className="btn-download-pdf" disabled={!hasFiscalDocument(b, 'pdf')} onClick={() => void downloadBookingDocument(b, 'pdf')}>Baixar Nota (PDF)</button>
                         </div>
                       </td>
-                      <td><button onClick={() => void showDetails(b.id)}>Ver documentos</button></td>
+                      <td><button className="button button-ghost button-sm" onClick={() => void showDetails(b.id)}>Ver documentos</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -772,6 +782,7 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
             </div>
             {bookings.length === 0 && <div className="empty-state">Nenhum agendamento encontrado.</div>}
           </Panel>
+          <InvoiceUpload bookings={bookings} onError={onError} onNotice={onNotice} />
           {details && (
             <BookingDetails detail={details} onClose={() => setDetails(null)} onDeleteDocument={async id => { await api(`/api/v1/bookings/${details.booking.id}/documents/${id}`, { method: 'DELETE' }); await showDetails(details.booking.id); onNotice('Documento removido e registrado na auditoria.'); }} />
           )}
@@ -780,28 +791,47 @@ function CompanyPortal({ section, onNavigate, onError, onNotice }: { section: st
 
       {section === 'upload' && (
         <>
-          <PageTitle eyebrow="DOCUMENTOS FISCAIS" title="Upload de nota fiscal" description="Anexe XML ou PDF a um agendamento confirmado." />
           <InvoiceUpload bookings={bookings} onError={onError} onNotice={onNotice} />
         </>
       )}
 
       {section === 'trucks' && (
         <>
-          <PageTitle eyebrow="FROTA" title="Meus caminhões" description="Cadastre e consulte os veículos vinculados à sua empresa." />
           <TruckManager trucks={trucks} onSubmit={createTruck} />
         </>
       )}
 
       {section === 'drivers' && (
         <>
-          <PageTitle eyebrow="FROTA" title="Meus motoristas" description="Cadastre e consulte os motoristas vinculados à sua empresa." />
           <DriverManager drivers={drivers} onSubmit={createDriver} />
         </>
       )}
 
+      {section === 'settings' && (
+        <div className="stack">
+          <Panel title="Configurações" subtitle="Dados da sua empresa e atalhos do portal" icon="gear">
+            <div className="kv">
+              <div><SADIcon name="companies" size={20} /><div><span>Empresa</span><b>{companyProfile?.name ?? '—'}</b></div></div>
+              <div><SADIcon name="shield" size={20} /><div><span>Status da conta</span><b>{companyProfile ? (companyProfile.active ? 'Ativa' : 'Inativa') : '—'}</b></div></div>
+              <div><SADIcon name="trucks" size={20} /><div><span>Caminhões cadastrados</span><b>{trucks.length}</b></div></div>
+              <div><SADIcon name="user" size={20} /><div><span>Motoristas cadastrados</span><b>{drivers.length}</b></div></div>
+            </div>
+          </Panel>
+          <Panel title="Atalhos" icon="grid">
+            <div className="settings-links">
+              <button className="button button-ghost" onClick={() => onNavigate('cadastro')}>Caminhões e motoristas</button>
+              <button className="button button-ghost" onClick={() => onNavigate('upload')}>Enviar documentos</button>
+              <button className="button button-ghost" onClick={() => onNavigate('calendar')}>Calendário de disponibilidade</button>
+              <button className="button button-primary" onClick={() => onNavigate('agenda')}>Novo Agendamento</button>
+            </div>
+            <p className="field-hint">Horários, capacidade e bloqueios da agenda são definidos pelo administrador da REVEST.</p>
+          </Panel>
+        </div>
+      )}
+
       {section === 'cadastro' && (
         <>
-          <PageTitle eyebrow="CADASTROS" title="Caminhões e motoristas" description="Seus cadastros ficam isolados dos dados de outras empresas." />
+          <Panel title="Caminhões e motoristas" subtitle="Seus cadastros ficam isolados dos dados de outras empresas." icon="trucks"><p className="muted" style={{ margin: 0 }}>Use os formulários abaixo ou as telas Meus Caminhões e Meus Motoristas no menu.</p></Panel>
           <div className="two-col">
             <Panel title="Cadastrar caminhão">
               <form className="form-stack" onSubmit={createTruck}>
@@ -844,9 +874,10 @@ function Documents({ detail, onDelete }: { detail: { documents?: DocumentMeta[] 
   if (!detail.documents?.length) return <p className="muted">Nenhum documento anexado.</p>;
 
   return (
-    <div className="document-list">
+    <ul className="file-list">
       {detail.documents.map(doc => (
-        <div className="document-row" key={doc.id}>
+        <li key={doc.id}>
+          <span className={`file-ico ${doc.media_type.endsWith('pdf') ? 'pdf' : 'xml'}`}><SADIcon name="file" size={20} /></span>
           <div>
             <b>{doc.original_name || (doc.media_type.endsWith('pdf') ? 'Documento PDF' : 'Documento XML')}</b>
             <span>{doc.media_type.endsWith('pdf') ? 'PDF' : 'XML'} · {doc.byte_size === undefined ? 'Tamanho indisponível' : formatFileSize(doc.byte_size)}</span>
@@ -856,9 +887,9 @@ function Documents({ detail, onDelete }: { detail: { documents?: DocumentMeta[] 
             {doc.media_type === 'application/pdf' && <button className="button button-quiet" onClick={() => void openDocument(doc, true)}>Visualizar PDF</button>}
             {onDelete && <button className="danger-link" onClick={async () => { if (!window.confirm(`Remover ${doc.original_name || 'este documento'}?`)) return; try { await onDelete(doc.id); } catch (error) { window.alert((error as Error).message); } }}>Remover</button>}
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -869,98 +900,61 @@ function BookingDetails({ detail, onClose, onDeleteDocument }: { detail: Booking
   const historyLabel: Record<string, string> = { created: 'Agendamento criado', rescheduled: 'Agendamento reagendado', cancelled: 'Agendamento cancelado' };
 
   return (
-    <Panel title="Detalhes do agendamento" className="booking-detail-panel">
-      <div className="booking-detail-heading">
-        <b>Protocolo #{booking.protocol}</b>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className={`pill ${booking.status}`}>{bookingStatusLabel(booking.status)}</span>
-          {onClose && <button className="button button-quiet" style={{ padding: '3px 8px' }} onClick={onClose}>Fechar</button>}
+    <Panel title="Detalhes do Agendamento" subtitle={`Protocolo #${booking.protocol}`} icon="file" className="booking-detail-panel"
+      action={<><span className={`pill ${booking.status}`}>{bookingStatusLabel(booking.status)}</span>{onClose && <button className="button button-ghost button-sm" onClick={onClose}>Fechar</button>}</>}>
+      <div className="detail-grid">
+        <div className="kv">
+          <div><SADIcon name="calendar" size={20} /><div><span>Data e horário</span><b>{fmt(booking.starts_at)} até {fmt(booking.ends_at)}</b></div></div>
+          <div><SADIcon name="trucks" size={20} /><div><span>Caminhão</span><b>{booking.plate}</b></div></div>
+          <div><SADIcon name="user" size={20} /><div><span>Motorista</span><b>{booking.driver_name}</b></div></div>
+          {booking.company_name && <div><SADIcon name="companies" size={20} /><div><span>Empresa</span><b>{booking.company_name}</b></div></div>}
+          {booking.weight != null && booking.weight_unit && <div><SADIcon name="box" size={20} /><div><span>Peso bruto</span><b>{booking.weight} {booking.weight_unit}</b></div></div>}
+          <div><SADIcon name="file" size={20} /><div><span>Nota fiscal</span><b>Nº {booking.invoice_number}{booking.invoice_series ? ` · Série ${booking.invoice_series}` : ''}</b>
+            {booking.invoice_key && <small className="muted break-all">Chave {booking.invoice_key}</small>}
+            <div className="row-actions" style={{ marginTop: 9 }}>
+              <button className="btn-download-xml" onClick={() => void downloadBookingDocument(bookingWithDocuments, 'xml')}>Baixar XML</button>
+              <button className="btn-download-pdf" disabled={!hasFiscalDocument(bookingWithDocuments, 'pdf')} onClick={() => void downloadBookingDocument(bookingWithDocuments, 'pdf')}>Baixar Nota (PDF)</button>
+              <button className="button button-ghost button-sm" disabled={!hasFiscalDocument(bookingWithDocuments, 'pdf')} onClick={() => void downloadBookingDocument(bookingWithDocuments, 'pdf', true)}>Visualizar DANFE</button>
+            </div></div></div>
+          {booking.notes && <div><SADIcon name="pencil" size={20} /><div><span>Observações</span><b>{booking.notes}</b></div></div>}
         </div>
-      </div>
-
-      <div className="booking-detail-grid">
-        <DetailField icon="▦" label="Data e horário" value={`${fmt(booking.starts_at)} até ${fmt(booking.ends_at)}`} />
-        <DetailField icon="▰" label="Caminhão" value={booking.plate} />
-        <DetailField icon="♙" label="Motorista" value={booking.driver_name} />
-        {booking.weight != null && booking.weight_unit && <DetailField icon="▤" label="Peso bruto" value={`${booking.weight} ${booking.weight_unit}`} />}
-        <DetailField icon="▧" label="Nota fiscal" value={`${booking.invoice_number}${booking.invoice_series ? ` · Série ${booking.invoice_series}` : ''}`} />
-        {booking.invoice_key && <DetailField icon="⌁" label="Chave de acesso" value={booking.invoice_key} />}
-      </div>
-
-      {/* Caixa com download de XML e DANFE (PDF) */}
-      <div className="invoice-download-card">
         <div>
-          <small>Documentos Fiscais</small>
-          <strong>NF Nº {booking.invoice_number}</strong>
-        </div>
-        <div className="row-actions">
-          <button className="btn-download-xml" onClick={() => void downloadBookingDocument(bookingWithDocuments, 'xml')}>
-            Baixar XML
-          </button>
-          <button className="btn-download-pdf" disabled={!hasFiscalDocument(bookingWithDocuments, 'pdf')} onClick={() => void downloadBookingDocument(bookingWithDocuments, 'pdf')}>
-            Baixar Nota Fiscal (PDF)
-          </button>
-          <button className="button button-quiet" disabled={!hasFiscalDocument(bookingWithDocuments, 'pdf')} onClick={() => void downloadBookingDocument(bookingWithDocuments, 'pdf', true)}>
-            Visualizar DANFE
-          </button>
-        </div>
-      </div>
-
-      {booking.notes && <div className="booking-notes"><b>Observações</b><p>{booking.notes}</p></div>}
-
-      <section className="booking-detail-section">
-        <h3>Documentos anexados</h3>
-        <Documents detail={detail} onDelete={onDeleteDocument} />
-      </section>
-
-      <section className="booking-detail-section">
-        <h3>Histórico</h3>
-        {detail.history.length ? (
-          <ol className="booking-history">
-            {detail.history.map((event, index) => (
-              <li key={`${event.action}-${event.created_at}-${index}`}>
-                <span className="history-marker" />
-                <div>
-                  <b>{historyLabel[event.action] ?? event.action}</b>
+          <h4 className="detail-subtitle">Histórico</h4>
+          {detail.history.length ? (
+            <ul className="timeline">
+              {detail.history.map((event, index) => (
+                <li key={`${event.action}-${event.created_at}-${index}`}>
+                  <i />
                   <time>{fmt(event.created_at)}</time>
+                  {historyLabel[event.action] ?? event.action}
                   {event.action === 'rescheduled' && Boolean(event.details?.oldStartsAt && event.details?.newStartsAt) && (
                     <small>De {fmt(String(event.details?.oldStartsAt))} para {fmt(String(event.details?.newStartsAt))}</small>
                   )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="muted">Nenhum evento no histórico.</p>
-        )}
-      </section>
-    </Panel>
-  );
-}
-
-function DetailField({ icon, label, value }: { icon: string; label: string; value: string }) {
-  return (
-    <div className="detail-field">
-      <span className="detail-field-icon yellow-box">{icon}</span>
-      <div>
-        <small>{label}</small>
-        <b>{value}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Nenhum evento no histórico.</p>
+          )}
+          <h4 className="detail-subtitle">Documentos anexados</h4>
+          <Documents detail={detail} onDelete={onDeleteDocument} />
+        </div>
       </div>
-    </div>
+    </Panel>
   );
 }
 
 function TruckManager({ trucks, onSubmit }: { trucks: Array<{ id: string; plate: string }>; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   return (
     <div className="two-col">
-      <Panel title="Cadastrar caminhão">
+      <Panel title="Meus Caminhões" subtitle="Cadastre e consulte os veículos da sua empresa" icon="trucks">
         <form className="form-stack" onSubmit={onSubmit}>
           <label>Placa<input name="plate" placeholder="ABC-1234 ou ABC1D23" autoCapitalize="characters" autoComplete="off" spellCheck={false} required /><small>Informe no padrão antigo (ABC-1234) ou Mercosul (ABC1D23).</small></label>
           <label>Tipo de veículo (opcional)<input name="vehicleType" maxLength={80} /></label>
           <button className="button button-primary">Cadastrar caminhão</button>
         </form>
       </Panel>
-      <Panel title={`Caminhões cadastrados (${trucks.length})`}>
+      <Panel title={`Caminhões cadastrados (${trucks.length})`} icon="trucks">
         {trucks.length ? (
           <ul className="simple-list">{trucks.map(truck => <li key={truck.id}><b>{truck.plate}</b></li>)}</ul>
         ) : (
@@ -974,14 +968,14 @@ function TruckManager({ trucks, onSubmit }: { trucks: Array<{ id: string; plate:
 function DriverManager({ drivers, onSubmit }: { drivers: Array<{ id: string; name: string }>; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
   return (
     <div className="two-col">
-      <Panel title="Cadastrar motorista">
+      <Panel title="Meus Motoristas" subtitle="Cadastre e consulte os motoristas da sua empresa" icon="user">
         <form className="form-stack" onSubmit={onSubmit}>
           <label>Nome<input name="name" required maxLength={160} /></label>
           <label>Telefone<input name="phone" required minLength={8} maxLength={32} /></label>
           <button className="button button-primary">Cadastrar motorista</button>
         </form>
       </Panel>
-      <Panel title={`Motoristas cadastrados (${drivers.length})`}>
+      <Panel title={`Motoristas cadastrados (${drivers.length})`} icon="user">
         {drivers.length ? (
           <ul className="simple-list">{drivers.map(driver => <li key={driver.id}><b>{driver.name}</b></li>)}</ul>
         ) : (
@@ -1033,11 +1027,11 @@ function InvoiceUpload({ bookings, onError, onNotice }: { bookings: Booking[]; o
   };
 
   return (
-    <Panel title="Arquivos da nota fiscal">
-      <form className="form-grid" onSubmit={upload}>
-        <label className="wide">
-          Agendamento
-          <select value={bookingId} onChange={event => setBookingId(event.target.value)} required>
+    <Panel title="Upload de Nota Fiscal" subtitle="Anexe o XML e/ou PDF da nota fiscal" icon="upload">
+      <form onSubmit={upload}>
+        <div className="field" style={{ marginBottom: 16 }}>
+          <label htmlFor="invoice-booking">Agendamento <span className="req">*</span></label>
+          <select className="input" id="invoice-booking" value={bookingId} onChange={event => setBookingId(event.target.value)} required>
             <option value="">Selecione o protocolo</option>
             {bookings.map(booking => (
               <option key={booking.id} value={booking.id}>
@@ -1045,21 +1039,32 @@ function InvoiceUpload({ bookings, onError, onNotice }: { bookings: Booking[]; o
               </option>
             ))}
           </select>
-        </label>
-        <div className="document-upload-section wide">
+          {bookings.length === 0 && <p className="field-hint">Nenhum agendamento encontrado. Crie um agendamento para anexar a nota fiscal.</p>}
+        </div>
+        <div className="document-upload-section">
           <label className="upload-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) { setXml(file); setXmlState(''); } }}>
-            Arquivo XML
+            <SADIcon name="upload" size={40} />
+            <b>Arquivo XML</b>
+            <span>Arraste aqui ou clique para selecionar</span>
+            <span>Formatos aceitos: XML · Tamanho máximo: 10 MB</span>
             <input type="file" accept=".xml,application/xml,text/xml" onChange={event => { setXml(event.currentTarget.files?.[0] ?? null); setXmlState(''); }} />
             <span className="file-meta">{xml ? `${xml.name} · ${formatFileSize(xml.size)}` : xmlState || 'Nenhum XML selecionado'}</span>
           </label>
           <label className="upload-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) { setPdf(file); setPdfState(''); } }}>
-            Arquivo PDF
+            <SADIcon name="upload" size={40} />
+            <b>Arquivo PDF</b>
+            <span>Arraste aqui ou clique para selecionar</span>
+            <span>Formatos aceitos: PDF · Tamanho máximo: 10 MB</span>
             <input type="file" accept=".pdf,application/pdf" onChange={event => { setPdf(event.currentTarget.files?.[0] ?? null); setPdfState(''); }} />
             <span className="file-meta">{pdf ? `${pdf.name} · ${formatFileSize(pdf.size)}` : pdfState || 'Nenhum PDF selecionado'}</span>
           </label>
         </div>
-        <p className="muted wide">Formatos aceitos: XML e PDF. Limite de 10 MiB por arquivo. Os documentos ficam privados e disponíveis apenas para usuários autorizados.</p>
-        <div className="wide">
+        <ul className="safe-list">
+          <li><SADIcon name="shield" size={17} />Validação de conteúdo e extensão</li>
+          <li><SADIcon name="shield" size={17} />Armazenamento privado</li>
+          <li><SADIcon name="shield" size={17} />Acesso restrito apenas aos usuários autorizados</li>
+        </ul>
+        <div className="form-actions">
           <button className="button button-primary" disabled={busy || bookings.length === 0}>{busy ? 'Enviando…' : 'Enviar documentos'}</button>
         </div>
       </form>
@@ -1068,45 +1073,45 @@ function InvoiceUpload({ bookings, onError, onNotice }: { bookings: Booking[]; o
 }
 
 // Tabela de Agendamentos com botões para baixar XML e Nota (PDF)
-function BookingTable({ bookings, onDetails, onCancel, onReschedule }: { bookings: Booking[]; onDetails: (id: string) => void; onCancel: (id: string) => void; onReschedule: (id: string) => void }) {
+function BookingTable({ bookings, onDetails, onCancel, onReschedule, showCompany = false }: { bookings: Booking[]; onDetails: (id: string) => void; onCancel: (id: string) => void; onReschedule: (id: string) => void; showCompany?: boolean }) {
   return (
     <div className="table-wrap booking-table-wrap">
-      <table>
+      <table className="mini-table">
         <thead>
           <tr>
             <th>Protocolo</th>
-            <th>Data e hora</th>
-            <th>Empresa</th>
+            <th>Data</th>
+            <th className="hide-m">Horário</th>
+            {showCompany && <th>Empresa</th>}
             <th>Caminhão</th>
+            <th className="hide-m">Motorista</th>
             <th>Status</th>
-            <th>Documentos</th>
+            <th className="hide-m">Documentos</th>
             <th>Ações</th>
           </tr>
         </thead>
         <tbody>
           {bookings.map(b => (
             <tr key={b.id}>
-              <td data-label="Protocolo"><b>{b.protocol}</b></td>
-              <td data-label="Data e hora">{fmt(b.starts_at)}</td>
-              <td data-label="Empresa">{b.company_name ?? '—'}</td>
-              <td data-label="Caminhão">{b.plate}</td>
+              <td data-label="Protocolo"><b>#{b.protocol}</b></td>
+              <td data-label="Data">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(b.starts_at))}</td>
+              <td className="hide-m" data-label="Horário">{new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(b.starts_at))}</td>
+              {showCompany && <td data-label="Empresa">{b.company_name ?? '—'}</td>}
+              <td className="plate" data-label="Caminhão">{b.plate}</td>
+              <td className="hide-m" data-label="Motorista">{b.driver_name}</td>
               <td data-label="Status"><span className={`pill ${b.status}`}>{bookingStatusLabel(b.status)}</span></td>
-              <td data-label="Documentos">
+              <td className="hide-m" data-label="Documentos">
                 <div className="row-actions">
-                  <button className="btn-download-xml" title="Baixar XML da NF" onClick={() => void downloadBookingDocument(b, 'xml')}>
-                    XML
-                  </button>
-                  <button className="btn-download-pdf" title={hasFiscalDocument(b, 'pdf') ? 'Baixar Nota Fiscal (PDF)' : 'PDF ainda não anexado'} disabled={!hasFiscalDocument(b, 'pdf')} onClick={() => void downloadBookingDocument(b, 'pdf')}>
-                    Nota (PDF)
-                  </button>
+                  <button className="btn-download-xml" title="Baixar XML da NF" onClick={() => void downloadBookingDocument(b, 'xml')}>XML</button>
+                  <button className="btn-download-pdf" title={hasFiscalDocument(b, 'pdf') ? 'Baixar Nota Fiscal (PDF)' : 'PDF ainda não anexado'} disabled={!hasFiscalDocument(b, 'pdf')} onClick={() => void downloadBookingDocument(b, 'pdf')}>Nota (PDF)</button>
                 </div>
               </td>
               <td data-label="Ações">
                 <div className="row-actions">
-                  <button onClick={() => onDetails(b.id)}>Detalhes</button>
+                  <button className="icon-btn" title="Ver detalhes" aria-label="Ver detalhes" onClick={() => onDetails(b.id)}><SADIcon name="eye" size={19} /></button>
                   {b.status === 'confirmed' && (
                     <>
-                      <button onClick={() => onReschedule(b.id)}>Reagendar</button>
+                      <button className="button button-ghost button-sm" onClick={() => onReschedule(b.id)}>Reagendar</button>
                       <button className="danger-link" onClick={() => onCancel(b.id)}>Cancelar</button>
                     </>
                   )}
@@ -1121,7 +1126,7 @@ function BookingTable({ bookings, onDetails, onCancel, onReschedule }: { booking
 }
 
 // Calendário Mensal com redução de ~20% no tamanho para tela menos poluída
-function AppointmentsCalendar({ refresh, onDetails }: { refresh: number; onDetails: (id: string) => void }) {
+function AppointmentsCalendar({ refresh, onDetails, compact = false, onPickSlot }: { refresh: number; onDetails: (id: string) => void; compact?: boolean; onPickSlot?: () => void }) {
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [selected, setSelected] = useState('');
@@ -1177,8 +1182,56 @@ function AppointmentsCalendar({ refresh, onDetails }: { refresh: number; onDetai
     blocked: 'Bloqueado'
   };
 
+  if (compact) {
+    const monthOptions = Array.from({ length: 12 }, (_, index) => new Date(new Date().getFullYear(), new Date().getMonth() + index, 1));
+    const dotClass = (status: string) => status === 'available' ? 'g' : status === 'partial' ? 'y' : status === 'full' || status === 'blocked' || status === 'closed' ? 'r' : '';
+    return (
+      <Panel title="Calendário de Disponibilidade" icon="calendar" className="availability-card">
+        <div className="cal-head">
+          <select aria-label="Mês" value={`${year}-${monthIndex}`} onChange={event => { const [y, m] = event.target.value.split('-').map(Number); setMonth(new Date(y, m, 1)); }}>
+            {monthOptions.map(option => <option key={dateValue(option)} value={`${option.getFullYear()}-${option.getMonth()}`}>{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(option)}</option>)}
+          </select>
+          <div className="legend">
+            <span><i className="dot g" />Disponível</span>
+            <span><i className="dot y" />Parcial</span>
+            <span><i className="dot r" />Bloqueado</span>
+          </div>
+        </div>
+        {loading && <p className="calendar-state" role="status">Carregando calendário…</p>}
+        {error && <div className="alert alert-error" role="alert">Não foi possível carregar a agenda: {error}<button onClick={() => setRetry(value => value + 1)}>Tentar novamente</button></div>}
+        <div className="cal" role="group" aria-label={`Dias de ${monthLabel}`}>
+          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(label => <span className="dow" key={label}>{label}</span>)}
+          {Array.from({ length: firstDay.getDay() }, (_, index) => <span key={`blank-${index}`} />)}
+          {dates.filter(date => date.getMonth() === monthIndex).map(date => {
+            const key = dateValue(date);
+            const day = daysByDate.get(key);
+            const status = day?.status ?? 'no-schedule';
+            return (
+              <button key={key} type="button" aria-pressed={selected === key} aria-label={`${key}: ${statusLabels[status]}, ${day?.remaining ?? 0} vagas`} className={selected === key ? 'sel' : ''} onClick={() => setSelected(key)}>
+                {date.getDate()}
+                {dotClass(status) && <i className={`dot ${dotClass(status)}`} />}
+              </button>
+            );
+          })}
+        </div>
+        <p className="slots-title">Horários disponíveis para {selected ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date(`${selected}T12:00:00`)) : '—'}</p>
+        {selectedDay && selectedDay.slots.length > 0 ? (
+          <div className="slots">
+            {selectedDay.slots.map(slot => (
+              <button key={slot.id} type="button" disabled={slot.status === 'full' || slot.status === 'blocked'} className={`slot ${slot.status === 'full' ? 'full' : slot.status === 'blocked' ? 'blocked' : ''}`} title={slot.status === 'blocked' ? 'Bloqueado' : slot.status === 'full' ? 'Lotado' : `${slot.remaining ?? slot.capacity - slot.occupied} vaga(s)`} onClick={() => onPickSlot?.()}>
+                {new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: slot.timezone ?? undefined }).format(new Date(slot.startsAt))}
+              </button>
+            ))}
+          </div>
+        ) : (
+          !loading && <div className="empty-state">{selectedDay ? `${statusLabels[selectedDay.status]}. Não há horários de descarga para esta data.` : 'Selecione uma data para consultar disponibilidade.'}</div>
+        )}
+      </Panel>
+    );
+  }
+
   return (
-    <div className="appointments-calendar-view">      <Panel title="Calendário de Disponibilidade">
+    <div className="appointments-calendar-view">      <Panel title="Calendário de Disponibilidade" icon="calendar">
         <div className="calendar-toolbar">
           <div className="calendar-month" aria-live="polite">{monthLabel}</div>
           <div className="calendar-actions">
@@ -1327,6 +1380,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
   const [timezone, setTimezone] = useState('America/Sao_Paulo');
   const [effectiveFrom, setEffectiveFrom] = useState(dateValue(new Date()));
   const [effectiveTo, setEffectiveTo] = useState('');
+  const [agendaTab, setAgendaTab] = useState<'funcionamento' | 'capacidade' | 'bloqueios' | 'excecoes' | 'fuso'>('funcionamento');
   const [bookingFilterProtocol, setBookingFilterProtocol] = useState('');
   const [bookingFilterPlate, setBookingFilterPlate] = useState('');
   const [bookingFilterCompany, setBookingFilterCompany] = useState('');
@@ -1499,17 +1553,18 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
     <>
       {section === 'home' && (
         <div className="admin-dashboard">
-          <PageTitle eyebrow="VISÃO GERAL" title="Dashboard" description="Acompanhe a operação e a disponibilidade da agenda." action={<button className="button button-secondary" onClick={() => { setRefresh(value => value + 1); void loadDashboard(); }}>↻ Atualizar</button>} />
-          <div className="metrics-grid">
-            <MetricCard icon="bookings" label="Agendamentos de hoje" value={dashboardData ? String(dashboardData.metrics.bookings_today) : '—'} note="confirmados" />
-            <MetricCard icon="agenda" label="Vagas disponíveis" value={dashboardData ? String(dashboardData.metrics.available_slots_today) : '—'} note="para hoje" />
-            <MetricCard icon="trucks" label="Caminhões cadastrados" value={dashboardData ? String(dashboardData.metrics.trucks_total) : '—'} note="todas as empresas" />
-            <MetricCard icon="drivers" label="Motoristas cadastrados" value={dashboardData ? String(dashboardData.metrics.drivers_total) : '—'} note="todas as empresas" />
-          </div>
-          <div className="admin-dashboard-grid">
-            <Panel title="Próximos agendamentos">
+          <div className="dash-main admin-dash-main">
+            <Panel title="Painel do Administrador" subtitle="Acompanhe a operação e a disponibilidade da agenda" icon="gauge"
+              action={<button className="button button-ghost button-sm" onClick={() => { setRefresh(value => value + 1); void loadDashboard(); }}>↻ Atualizar</button>}>
+              <div className="metrics">
+                <MetricCard icon="calendar" label="Agendamentos hoje" value={dashboardData ? String(dashboardData.metrics.bookings_today) : '—'} note="confirmados" />
+                <MetricCard icon="trucks" label="Vagas disponíveis" value={dashboardData ? String(dashboardData.metrics.available_slots_today) : '—'} note="para hoje" />
+                <MetricCard icon="trucks" label="Total de caminhões" value={dashboardData ? String(dashboardData.metrics.trucks_total) : '—'} note="todas as empresas" />
+                <MetricCard icon="user" label="Motoristas cadastrados" value={dashboardData ? String(dashboardData.metrics.drivers_total) : '—'} note="todas as empresas" />
+              </div>
+              <div className="card-head mini-head"><h3>Próximos agendamentos</h3><span className="spacer" /><button className="text-link" onClick={() => onNavigate('bookings')}>Ver todos →</button></div>
               <div className="table-wrap">
-                <table>
+                <table className="mini-table">
                   <thead><tr><th>Protocolo</th><th>Empresa</th><th>Data e horário</th><th>Caminhão</th><th>Motorista</th><th>Status</th><th>Documentos</th><th>Ação</th></tr></thead>
                   <tbody>
                     {(dashboardData?.nextBookings ?? []).map(booking => (
@@ -1533,70 +1588,125 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
                 </table>
               </div>
               {dashboardData && dashboardData.nextBookings.length === 0 && <div className="empty-state">Nenhum agendamento futuro confirmado.</div>}
-              <button className="text-link" onClick={() => onNavigate('bookings')}>Ver todos os agendamentos {'\u2192'}</button>
             </Panel>
-            <div className="admin-dashboard-calendar"><AppointmentsCalendar refresh={refresh} onDetails={detail} /></div>
+            <AppointmentsCalendar compact refresh={refresh} onDetails={detail} onPickSlot={() => onNavigate('bookings')} />
           </div>
+          {details && <BookingDetails detail={details} onClose={() => setDetails(null)} onDeleteDocument={async id => { await api(`/api/v1/bookings/${details.booking.id}/documents/${id}`, { method: 'DELETE' }); await detail(details.booking.id); onNotice('Documento removido e registrado na auditoria.'); }} />}
         </div>
       )}
 
       {section === 'agenda' && (
-        <div className="admin-schedule-page">
-          <PageTitle eyebrow="ADMINISTRAÇÃO" title="Configuração da agenda" description="Defina os horários e a capacidade operacional. Nenhum horário padrão é presumido." />
-          <Panel title="Nova configuração com vigência">
-            <div className="form-grid">
-              <label>Fuso horário IANA<input value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="Ex.: America/Sao_Paulo" /></label>
-              <fieldset className="calendar-effective-range">
-                <legend>Vigência</legend>
-                <label>Início<input aria-label="Início da vigência" type="date" required value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} /></label>
-                <span aria-hidden="true">a</span>
-                <label>Fim<input aria-label="Fim da vigência" type="date" required min={effectiveFrom} value={effectiveTo} onChange={e => setEffectiveTo(e.target.value)} /></label>
-              </fieldset>
+        <div className="stack">
+          <Panel title="Gestão de Configurações da Agenda" subtitle="Defina os horários e a capacidade operacional. Nenhum horário padrão é presumido." icon="gear">
+            <div className="tabs" role="tablist" aria-label="Configurações da agenda">
+              {([['funcionamento', 'Funcionamento'], ['capacidade', 'Capacidade'], ['bloqueios', 'Bloqueios'], ['excecoes', 'Exceções'], ['fuso', 'Fuso Horário']] as const).map(([key, label]) => (
+                <button key={key} role="tab" aria-selected={agendaTab === key} className={agendaTab === key ? 'active' : ''} onClick={() => setAgendaTab(key)}>{label}</button>
+              ))}
             </div>
-            <form className="rule-form schedule-window-form" onSubmit={addWindow}>
-              <label>Abre<input name="start" type="time" required /></label>
-              <label>Fecha<input name="end" type="time" required /></label>
-              <label>Duração (min)<input name="durationMinutes" type="number" min="1" required /></label>
-              <label>Capacidade<input name="capacity" type="number" min="1" required /></label>
-              <button className="button button-secondary">Adicionar faixa</button>
-            </form>
-            {windows.length > 0 && (
+
+            {agendaTab === 'funcionamento' && (
               <>
-                <ul className="simple-list">
-                  {windows.map((w, i) => (
-                    <li key={i}>
-                      {w.start}–{w.end} · {w.durationMinutes} min · {w.capacity} caminhões
-                      <button className="danger-link" onClick={() => setWindows(v => v.filter((_, index) => index !== i))}>Remover</button>
-                    </li>
-                  ))}
-                </ul>
-                <button className="button button-primary" disabled={busy} onClick={() => void saveCalendar()}>
-                  {busy ? 'Salvando…' : 'Publicar configuração'}
-                </button>
+                <h4 className="detail-subtitle">Configurações de funcionamento</h4>
+                <p className="field-hint">Adicione as faixas de horário de atendimento. A vigência e o fuso ficam na aba Fuso Horário.</p>
+                <form className="ranges" onSubmit={addWindow}>
+                  <div className="range-row">
+                    <div className="field"><label htmlFor="window-start">Início</label><input className="input" id="window-start" name="start" type="time" required /></div>
+                    <div className="field"><label htmlFor="window-end">Fim</label><input className="input" id="window-end" name="end" type="time" required /></div>
+                    <div className="field"><label htmlFor="window-duration">Duração (min)</label><input className="input" id="window-duration" name="durationMinutes" type="number" min="1" required /></div>
+                    <div className="field"><label htmlFor="window-capacity">Capacidade</label><input className="input" id="window-capacity" name="capacity" type="number" min="1" required /></div>
+                    <button className="button button-ghost button-sm"><SADIcon name="plus" size={16} />Adicionar faixa</button>
+                  </div>
+                </form>
+                {windows.length > 0 ? (
+                  <div className="ranges" style={{ marginTop: 14 }}>
+                    {windows.map((w, i) => (
+                      <div className="range-row range-summary" key={i}>
+                        <span><b>{w.start}</b> – <b>{w.end}</b></span>
+                        <span>{w.durationMinutes} min</span>
+                        <span>{w.capacity} caminhões</span>
+                        <span />
+                        <button className="icon-btn" aria-label="Remover faixa" onClick={() => setWindows(v => v.filter((_, index) => index !== i))}><SADIcon name="trash" size={19} /></button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state">Nenhuma faixa adicionada ainda. Adicione pelo menos uma faixa para publicar a agenda.</div>
+                )}
+                <div className="form-actions">
+                  <button className="button button-primary" disabled={busy || windows.length === 0} onClick={() => void saveCalendar()}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>
+                </div>
+              </>
+            )}
+
+            {agendaTab === 'capacidade' && (
+              <>
+                <h4 className="detail-subtitle">Capacidade por faixa</h4>
+                {windows.length > 0 ? (
+                  <table className="mini-table">
+                    <thead><tr><th>Faixa</th><th>Duração</th><th>Capacidade</th><th>Ações</th></tr></thead>
+                    <tbody>
+                      {windows.map((w, i) => (
+                        <tr key={i}><td><b>{w.start} – {w.end}</b></td><td>{w.durationMinutes} min</td><td>{w.capacity} caminhões</td>
+                          <td><button className="icon-btn" aria-label="Remover faixa" onClick={() => setWindows(v => v.filter((_, index) => index !== i))}><SADIcon name="trash" size={19} /></button></td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="empty-state">Nenhuma faixa em edição. Adicione faixas na aba Funcionamento para ver a capacidade.</div>
+                )}
+                <p className="field-hint">A capacidade é o número de caminhões por horário gerado dentro da faixa.</p>
+                <div className="form-actions">
+                  <button className="button button-primary" disabled={busy || windows.length === 0} onClick={() => void saveCalendar()}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>
+                </div>
+              </>
+            )}
+
+            {(agendaTab === 'bloqueios' || agendaTab === 'excecoes') && (
+              <>
+                <h4 className="detail-subtitle">{agendaTab === 'bloqueios' ? 'Novo bloqueio' : 'Nova exceção de data'}</h4>
+                <form className="form-grid" onSubmit={addException}>
+                  <div className="field"><label htmlFor="exception-date">Data</label><input className="input" id="exception-date" type="date" name="localDate" required /></div>
+                  <label className="check field-check"><input type="checkbox" name="blocked" defaultChecked={agendaTab === 'bloqueios'} /> Bloquear o dia inteiro</label>
+                  <div className="field"><label htmlFor="exception-start">Início</label><input className="input" id="exception-start" type="time" name="start" /></div>
+                  <div className="field"><label htmlFor="exception-end">Fim</label><input className="input" id="exception-end" type="time" name="end" /></div>
+                  <div className="field"><label htmlFor="exception-duration">Duração (minutos)</label><input className="input" id="exception-duration" type="number" name="durationMinutes" min="1" defaultValue="30" /></div>
+                  <div className="field"><label htmlFor="exception-capacity">Capacidade</label><input className="input" id="exception-capacity" type="number" name="capacity" min="1" defaultValue="1" /></div>
+                  <div className="form-actions full">
+                    <button className="button button-ghost" type="button" onClick={() => onNavigate('exceptions')}>Ver bloqueios e exceções</button>
+                    <button className="button button-primary">Salvar exceção</button>
+                  </div>
+                </form>
+              </>
+            )}
+
+            {agendaTab === 'fuso' && (
+              <>
+                <h4 className="detail-subtitle">Fuso horário e vigência</h4>
+                <div className="form-grid">
+                  <div className="field"><label htmlFor="agenda-timezone">Fuso horário IANA</label><input className="input" id="agenda-timezone" value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="Ex.: America/Sao_Paulo" /></div>
+                  <div className="field"><label htmlFor="agenda-from">Início da vigência</label><input className="input" id="agenda-from" type="date" required value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} /></div>
+                  <div className="field"><label htmlFor="agenda-to">Fim da vigência</label><input className="input" id="agenda-to" type="date" required min={effectiveFrom} value={effectiveTo} onChange={e => setEffectiveTo(e.target.value)} /></div>
+                </div>
+                <div className="form-actions">
+                  <button className="button button-primary" disabled={busy || windows.length === 0} onClick={() => void saveCalendar()}>{busy ? 'Salvando…' : 'Salvar configurações'}</button>
+                </div>
+                {windows.length === 0 && <p className="field-hint">Adicione faixas na aba Funcionamento para poder publicar.</p>}
               </>
             )}
           </Panel>
-          <Panel title="Exceção de data">
-            <form className="rule-form exception-form" onSubmit={addException}>
-              <label>Data<input type="date" name="localDate" required /></label>
-              <label className="checkbox-label"><input type="checkbox" name="blocked" /> Bloquear o dia</label>
-              <label>Abertura<input type="time" name="start" /></label>
-              <label>Fechamento<input type="time" name="end" /></label>
-              <label>Duração (min)<input type="number" name="durationMinutes" min="1" defaultValue="30" /></label>
-              <label>Capacidade<input type="number" name="capacity" min="1" defaultValue="1" /></label>
-              <button className="button button-secondary">Salvar exceção</button>
-            </form>
-          </Panel>
-          <Panel title="Configurações publicadas">
-            {configs.length ? <div className="published-config-list">{configs.map((configuration, index) => <details key={String(configuration.id ?? index)}><summary><strong>{String(configuration.timezone ?? 'Fuso não informado')}</strong><span>Vigente de {String(configuration.effective_from ?? '').slice(0, 10)} a {String(configuration.end_date ?? '').slice(0, 10)}</span><button className="danger-link" onClick={() => void deleteConfig(String(configuration.id ?? ''))}>Remover</button></summary><pre>{JSON.stringify(configuration.windows, null, 2)}</pre></details>)}</div> : <p className="muted">Agenda indisponível até a primeira configuração. Adicione as faixas de atendimento para liberar horários.</p>}
+
+          <Panel title="Configurações publicadas" icon="calendar">
+            {configs.length ? <div className="published-config-list">{configs.map((configuration, index) => <details key={String(configuration.id ?? index)}><summary><strong>{String(configuration.timezone ?? 'Fuso não informado')}</strong><span>Vigente de {String(configuration.effective_from ?? '').slice(0, 10)} a {String(configuration.end_date ?? '').slice(0, 10)}</span><button className="danger-link" onClick={() => void deleteConfig(String(configuration.id ?? ''))}>Remover</button></summary><pre>{JSON.stringify(configuration.windows, null, 2)}</pre></details>)}</div> : <div className="empty-state">Agenda indisponível até a primeira configuração. Adicione as faixas de atendimento para liberar horários.</div>}
           </Panel>
         </div>
       )}
 
       {section === 'exceptions' && (
         <>
-          <PageTitle eyebrow="CONFIGURAÇÃO DA AGENDA" title="Bloqueios e exceções" description="Consulte os bloqueios e cadastre exceções de funcionamento." />
-          <Panel title="Novo bloqueio ou exceção">
+          <Panel title="Bloqueios e Exceções" subtitle="Consulte os bloqueios e cadastre exceções de funcionamento" icon="ban"
+            action={<button className="button button-primary button-sm" onClick={() => onNavigate('agenda')}><SADIcon name="plus" size={16} />Novo bloqueio</button>}>
+            <div className="tabs"><button className="active">Bloqueios</button><button onClick={() => onNavigate('agenda')}>Exceções</button></div>
+            <h4 className="detail-subtitle">Novo bloqueio ou exceção</h4>
             <form className="form-grid" onSubmit={addException}>
               <label>Data<input type="date" name="localDate" required /></label>
               <label className="checkbox-label"><input type="checkbox" name="blocked" /> Bloquear o dia inteiro</label>
@@ -1607,11 +1717,11 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
               <div className="wide"><button className="button button-primary">Salvar exceção</button></div>
             </form>
           </Panel>
-          <Panel title="Próximas exceções">
+          <Panel title="Próximas exceções" icon="ban">
             <div className="table-wrap">
-              <table>
+              <table className="mini-table">
                 <thead>
-                  <tr><th>Data</th><th>Tipo</th><th>Horários</th><th>Fuso horário</th></tr>
+                  <tr><th>Data</th><th>Horário</th><th>Motivo</th><th>Fuso horário</th></tr>
                 </thead>
                 <tbody>
                   {exceptions.map((exception, index) => {
@@ -1619,8 +1729,8 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
                     const blocked = Boolean(exception.blocked);
                     return (
                       <tr key={String(exception.id ?? index)}>
-                        <td>{String(exception.local_date).slice(0, 10)}</td>
-                        <td>{blocked ? 'Bloqueio integral' : 'Horário especial'}</td>
+                        <td>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(`${String(exception.local_date).slice(0, 10)}T12:00:00`))}</td>
+                        <td><span className={`pill ${blocked ? 'cancelled' : 'pending'}`}>{blocked ? 'Bloqueio integral' : 'Horário especial'}</span></td>
                         <td>{blocked ? 'Sem atendimento' : wins.map(w => `${w.start}–${w.end} · ${w.capacity} vagas`).join(', ')}</td>
                         <td>{String(exception.timezone ?? '—')}</td>
                       </tr>
@@ -1637,8 +1747,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
       {/* Tela de Empresas e Usuários restaurada com visual Revest */}
       {section === 'companies' && (
         <>
-          <PageTitle eyebrow="ADMINISTRAÇÃO" title="Empresas e usuários" description="Cadastre uma empresa e gerencie suas contas de acesso." />
-          <Panel title="Cadastrar empresa">
+          <Panel title="Empresas e Usuários" subtitle="Cadastre uma empresa e gerencie suas contas de acesso" icon="companies">
             <form className="form-grid" onSubmit={createCompany}>
               <label>Nome da empresa<input name="name" required maxLength={200} placeholder="Nome da transportadora / fornecedor" /></label>
               <label>E-mail do usuário (opcional)<input name="email" type="email" placeholder="usuario@empresa.com" /></label>
@@ -1646,7 +1755,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
               <div className="wide"><button className="button button-primary">Salvar empresa</button></div>
             </form>
           </Panel>
-          <Panel title="Cadastrar usuário">
+          <Panel title="Cadastrar usuário" icon="user">
             <form className="form-grid" onSubmit={createUser}>
               <label>
                 Empresa
@@ -1660,7 +1769,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
               <div className="wide"><button className="button button-secondary">Criar usuário</button></div>
             </form>
           </Panel>
-          <Panel title="Empresas cadastradas">
+          <Panel title="Empresas cadastradas" icon="companies">
             <div className="table-wrap">
               <table>
                 <thead>
@@ -1701,11 +1810,13 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
 
       {section === 'bookings' && (
         <>
-          <PageTitle eyebrow="OPERAÇÃO" title="Agendamentos" description="Consulte a ocupação mensal e gerencie reservas." action={<button className="button button-secondary" onClick={() => setRefresh(value => value + 1)}>Atualizar</button>} />
-          <div className="view-toggle" role="group" aria-label="Visualização de agendamentos">
-            <button className={`button ${bookingView === 'calendar' ? 'button-primary' : 'button-quiet'}`} aria-pressed={bookingView === 'calendar'} onClick={() => setBookingView('calendar')}>Calendário</button>
-            <button className={`button ${bookingView === 'list' ? 'button-primary' : 'button-quiet'}`} aria-pressed={bookingView === 'list'} onClick={() => setBookingView('list')}>Lista</button>
-          </div>
+          <Panel title="Agendamentos" subtitle="Consulte a ocupação mensal e gerencie reservas" icon="calendar"
+            action={<><div className="view-toggle" role="group" aria-label="Visualização de agendamentos">
+              <button className={`button button-sm ${bookingView === 'list' ? 'button-primary' : 'button-ghost'}`} aria-pressed={bookingView === 'list'} onClick={() => setBookingView('list')}>Lista</button>
+              <button className={`button button-sm ${bookingView === 'calendar' ? 'button-primary' : 'button-ghost'}`} aria-pressed={bookingView === 'calendar'} onClick={() => setBookingView('calendar')}>Calendário</button>
+            </div><button className="button button-ghost button-sm" onClick={() => setRefresh(value => value + 1)}>Atualizar</button></>}>
+            <p className="field-hint" style={{ margin: 0 }}>{bookingView === 'calendar' ? 'Visão mensal de ocupação e disponibilidade.' : 'Use os filtros abaixo para localizar reservas.'}</p>
+          </Panel>
           {bookingView === 'calendar' ? (
             <AppointmentsCalendar refresh={refresh} onDetails={detail} />
           ) : (
@@ -1726,7 +1837,7 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
               </Panel>
               <Panel>
                 {bookings.length ? (
-                  <BookingTable bookings={bookings} onDetails={detail} onCancel={cancel} onReschedule={rebook} />
+                  <BookingTable bookings={bookings} onDetails={detail} onCancel={cancel} onReschedule={rebook} showCompany />
                 ) : (
                   <div className="empty-state">Nenhum agendamento encontrado.</div>
                 )}
@@ -1744,15 +1855,13 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
 
       {section === 'upload' && (
         <>
-          <PageTitle eyebrow="DOCUMENTOS FISCAIS" title="Upload de nota fiscal" description="Anexe XML ou PDF a um agendamento existente." />
           <InvoiceUpload bookings={bookings} onError={onError} onNotice={onNotice} />
         </>
       )}
 
       {section === 'audit' && (
         <>
-          <PageTitle eyebrow="SEGURANÇA" title="Auditoria" description="Eventos administrativos e de alteração de reservas." />
-          <Panel>
+          <Panel title="Auditoria" subtitle="Eventos administrativos e de alteração de reservas" icon="shield">
             <div className="table-wrap">
               <table>
                 <thead>

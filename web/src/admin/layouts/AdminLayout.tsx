@@ -68,15 +68,8 @@ export function AdminLayout({ email, section, navigation, collapsed, mobileMenuO
             ))}
           </div>
           <div className="sidebar-footer">
-            <div className="sidebar-product">
-              <span className="product-icon">S</span>
-              <div>
-                <strong>SAD</strong>
-                <small>Sistema de Agendamento<br />de Descarga</small>
-              </div>
-            </div>
-            <div className="support-block"><span className="support-header">SUPORTE</span><span className="support-contact">Fale com o administrador</span></div>
-            <small className="version-label">Versão 1.0.0</small>
+            <div className="sad-box"><b><SADIcon name="trucks" size={19} />SAD</b>Sistema de Agendamento de Descarga</div>
+            <div className="support-block"><b>Suporte</b>Fale com o administrador<br />Versão 1.0.0</div>
           </div>
         </aside>
 
