@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SADIcon } from '../../components/SADIcon';
+import { logo as logoImage } from '../../assets';
 import './admin.css';
 
 export type AdminNavigationItem = [key: string, label: string, icon: string];
@@ -28,10 +29,7 @@ export function AdminLayout({ email, section, navigation, collapsed, mobileMenuO
     <div className={`shell admin-layout ${collapsed ? 'sidebar-collapsed' : ''} ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       <header className="topbar">
         <a className="topbar-brand" href="#dashboard" onClick={event => { event.preventDefault(); onNavigate('home'); }} aria-label="REVEST Acabamentos — Dashboard">
-          <span className="wordmark">
-            <span className="main">REVEST</span>
-            <small className="sub">ACABAMENTOS</small>
-          </span>
+          <img className="revest-logo-img" src={logoImage} alt="" />
         </a>
         <span className="system-badge">
           <strong>SAD</strong>

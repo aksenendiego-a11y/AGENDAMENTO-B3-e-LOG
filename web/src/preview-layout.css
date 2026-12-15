@@ -157,15 +157,7 @@ select.input {
   padding: 12px 20px; position: sticky; top: 0; z-index: 40; min-height: 68px;
   box-sizing: border-box; box-shadow: none; border-bottom: none;
 }
-.revest-logo-img { width: 150px; height: 46px; object-fit: cover; object-position: center; display: block; }
-.topbar .wordmark, .login-logo {
-  font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .95; color: var(--pv-ink);
-}
-.topbar .wordmark .main { font-size: 27px; display: block; }
-.topbar .wordmark .sub, .login-logo small {
-  display: block; font-style: normal; font-weight: 700; letter-spacing: .42em;
-  font-size: 9px; margin-top: 2px;
-}
+.revest-logo-img { height: 46px; width: auto; display: block; }
 .system-name, .system-badge { font-size: 13px; font-weight: 700; color: rgba(17, 24, 39, .75); }
 .system-name span, .system-badge span { font-weight: 500; }
 .account, .header-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
@@ -484,7 +476,7 @@ select.input {
 .login-badge strong { color: var(--pv-yellow); display: block; font-size: 14.5px; }
 .login-side { display: flex; align-items: center; justify-content: center; padding: 36px 28px; background: #fafbfc; }
 .login-card { width: 100%; max-width: 400px; display: grid; gap: 0; }
-.login-logo { font-size: 34px; margin-bottom: 22px; }
+.login-logo-img { width: 176px; height: auto; display: block; margin-bottom: 22px; }
 .login-card h1 {
   font-size: 22px; margin: 0 0 6px; font-weight: 800;
   display: flex; align-items: center; gap: 10px; letter-spacing: -.01em;
@@ -550,7 +542,7 @@ select.input {
 }
 @media (max-width: 640px) {
   .topbar { padding: 10px 14px; gap: 10px; }
-  .revest-logo-img { width: 118px; height: 38px; }
+  .revest-logo-img { height: 38px; }
   .system-name, .system-badge { display: none; }
   .account-text, .user-info { display: none; }
   .panel { padding: 17px 15px; }
@@ -575,7 +567,6 @@ select.input {
 [hidden] { display: none !important; }
 .cal-head select { width: auto; }
 .login-card { background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; }
-.topbar .wordmark { text-decoration: none; }
 @media (max-width: 920px) {
   .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after { height: 2px; }
 }
@@ -594,8 +585,6 @@ select.input {
   }
   .filters .filter-date { flex: 1; min-width: 140px; }
 }
-.topbar .wordmark { display: block; }
-.topbar .wordmark .main { display: block; font-size: 27px; }
 .system-badge strong { margin-right: 6px; }
 @media (max-width: 920px) {
   .menu-toggle span::before, .menu-toggle span::after { transform: none; }
@@ -648,7 +637,7 @@ select.input {
 .login-badge { max-width: calc(100% - 36px); }
 .file-list li > div { min-width: 0; }
 .published-config-list summary { min-width: 0; }
-.topbar .wordmark, .topbar-brand { flex: none; }
+.topbar .brand, .topbar-brand { flex: none; }
 .account, .header-actions { min-width: 0; }
 
 @media (max-width: 1100px) {
@@ -661,7 +650,7 @@ select.input {
   .content { padding: 14px 12px 96px; }
   .panel { padding: 16px 13px; }
   .topbar { padding: 10px 12px; gap: 8px; }
-  .topbar .wordmark .main { font-size: 23px; }
+  .revest-logo-img { height: 40px; }
   .account, .header-actions { gap: 8px; }
   .bell, .notification-btn, .account-avatar, .avatar, .menu-toggle {
     width: 44px; height: 44px;
@@ -706,8 +695,7 @@ select.input {
   }
 }
 @media (max-width: 400px) {
-  .topbar .wordmark .main { font-size: 20px; }
-  .topbar .wordmark .sub { letter-spacing: .3em; }
+  .revest-logo-img { height: 36px; }
   .sign-out, .sign-out-btn { font-size: 13.5px; }
   .metric-t { font-size: 12px; }
 }

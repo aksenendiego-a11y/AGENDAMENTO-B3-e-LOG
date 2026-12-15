@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AdminLayout } from './admin/layouts/AdminLayout';
 import { SADIcon } from './components/SADIcon';
-import { login as loginImage } from './assets';
+import { login as loginImage, logo as logoImage } from './assets';
 
 type User = { id: string; email: string; role: 'admin' | 'company' };
 type Slot = { id: string; startsAt: string; endsAt: string; timezone: string | null; localDate?: string; capacity: number; occupied: number; remaining?: number; status: string };
@@ -235,9 +235,8 @@ export function App() {
     <div className={`shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
       {/* Topbar Revest Amarela */}
       <header className="topbar">
-        <a className="brand revest-brand wordmark" href="#inicio" aria-label="REVEST Acabamentos" onClick={e => { e.preventDefault(); setSection('home'); }}>
-          <span className="main">REVEST</span>
-          <small className="sub">ACABAMENTOS</small>
+        <a className="brand revest-brand" href="#inicio" aria-label="REVEST Acabamentos" onClick={e => { e.preventDefault(); setSection('home'); }}>
+          <img className="revest-logo-img" src={logoImage} alt="" />
         </a>
         <span className="system-name">SAD <span>— Agendamento de Descarga</span></span>
 
@@ -313,7 +312,7 @@ function Login({ onLogin, onRegister, error }: { onLogin: (email: string, passwo
       </section>
       <section className="login-side">
         <form onSubmit={submit} className="login-card">
-          <div className="login-logo">REVEST<small>ACABAMENTOS</small></div>
+          <img className="login-logo-img" src={logoImage} alt="REVEST Acabamentos" />
           <h1><span className="iconbox sm"><SADIcon name="calendar" size={18} /></span>{mode === 'login' ? 'Entrar na sua conta' : 'Criar conta da empresa'}</h1>
           <p className="login-sub">{mode === 'login' ? 'Faça login para acessar seus agendamentos.' : 'Cadastre sua empresa para agendar descargas.'}</p>
           {mode === 'register' && (

@@ -31,39 +31,15 @@
   align-items: center;
 }
 
-/* Logo REVEST (fundo amarelo da marca) recortado para a barra superior */
+/* Logo REVEST (PNG transparente) na barra superior */
 .revest-logo-img {
-  width: 156px;
-  height: 54px;
-  object-fit: cover;
-  object-position: center;
+  height: 46px;
+  width: auto;
   display: block;
 }
 
-.revest-wordmark {
-  display: flex;
-  flex-direction: column;
-  line-height: 0.85;
-}
 
-.revest-wordmark span {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--color-ink);
-}
 
-.revest-wordmark small {
-  font-family: var(--font-display);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  color: var(--color-ink);
-  opacity: 0.75;
-  margin-top: 2px;
-  text-transform: uppercase;
-}
 
 .system-name {
   font-family: var(--font-display);
@@ -948,24 +924,6 @@
   pointer-events: none;
 }
 .login-brand { z-index: 2; }
-.login-showcase .wordmark .main {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.9;
-  color: var(--color-yellow);
-}
-.login-showcase .wordmark .sub {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.35em;
-  color: #FFFFFF;
-  margin-top: 4px;
-}
 .login-copy { z-index: 2; max-width: 480px; }
 .login-copy h1 {
   font-family: var(--font-display);
