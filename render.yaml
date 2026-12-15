@@ -7,16 +7,8 @@ services:
       - key: NODE_ENV
         value: production
       - key: STORAGE_DRIVER
-        value: local
+        sync: false
       - key: TOKEN_SECRET
         sync: false
       - key: DATABASE_URL
-        fromDatabase:
-          name: sad-logistica-db
-          property: connectionString
-
-databases:
-  - name: sad-logistica-db
-    plan: free
-    databaseName: sad_logistica
-    user: sad_user
+        sync: false
