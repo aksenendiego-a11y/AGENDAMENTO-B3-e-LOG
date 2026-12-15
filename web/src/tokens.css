@@ -1,10 +1,10 @@
-/* Hallmark · v3.0.0 · SAD REVEST — Modern Identity · genre industrial-modern · job: logistics dashboard · 2026-11-16 */
+/* SAD REVEST — Identidade visual clara · amarelo REVEST + grafite + cards brancos · 2026-12-15 */
 
 /*
    Design Principles:
-   - Industrial-modern aesthetic reflecting logistics/construction materials
-   - Yellow (#FFD600) as the singular accent — industrial safety color
-   - Deep charcoal (#0A0F14) as base — not pure black, has depth
+   - Barra superior amarela REVEST (#FFE400, cor do logo) com texto grafite
+   - Menu lateral grafite (#0E1620) com item ativo amarelo
+   - Conteúdo cinza bem claro com cards brancos e borda cinza clara
    - One typeface family (Space Grotesk + Inter fallback) — technical, geometric
    - Motion: one orchestrated entrance per page, hover states on interactives
    - Reduced motion respected throughout
@@ -12,44 +12,51 @@
 
 :root {
   /* ===== BRAND — REVEST Amarelo Industrial ===== */
-  --color-yellow: #FFD600;
-  --color-yellow-hover: #E6C000;
-  --color-yellow-soft: #FFF8E1;
-  --color-yellow-border: #FFE082;
-  --color-yellow-glow: rgba(255, 214, 0, 0.35);
-  --color-yellow-glow-strong: rgba(255, 214, 0, 0.55);
+  --color-yellow: #FFE400;
+  --color-yellow-hover: #EDD200;
+  --color-yellow-soft: #FFF9DB;
+  --color-yellow-border: #FFE873;
+  --color-yellow-glow: rgba(255, 228, 0, 0.35);
+  --color-yellow-glow-strong: rgba(255, 228, 0, 0.55);
+  --color-yellow-text: #7A6200;   /* amarelo legível como texto sobre fundo claro */
 
   /* ===== NEUTROS — Industrial Charcoal Scale ===== */
-  --color-ink: #0A0F14;           /* Deep charcoal — not pure black */
-  --color-ink-elevated: #121A22;  /* Slightly lighter for elevated surfaces */
-  --color-ink-muted: #6B7A8C;     /* Cool gray for secondary text */
-  --color-ink-faint: #94A3B8;     /* Muted for placeholders */
-  --color-ink-inverse: #FAFAFA;   /* Off-white for text on dark */
+  --color-ink: #101820;           /* Grafite — texto sobre amarelo e superfícies escuras */
+  --color-ink-elevated: #1B2632;
+  --color-ink-muted: #5B6B7C;     /* Texto secundário sobre fundo claro */
+  --color-ink-faint: #8494A7;     /* Placeholders e legendas */
+  --color-ink-inverse: #101820;   /* Texto principal sobre fundo claro */
+  --color-on-dark: #F7FAFC;       /* Texto principal sobre grafite */
+  --color-on-dark-muted: #A9B8C6; /* Texto secundário sobre grafite */
 
-  --color-line: #1E2A38;          /* Subtle borders on dark */
-  --color-line-strong: #2D3A4A;   /* Stronger borders */
+  --color-sidebar: #0E1620;          /* Menu lateral grafite */
+  --color-sidebar-surface: #182635;  /* Hover e blocos dentro do menu */
+  --color-sidebar-line: #24344A;     /* Bordas dentro do menu */
 
-  --color-surface: #141D27;       /* Card backgrounds */
-  --color-surface-hover: #1A2532; /* Card hover */
-  --color-bg: #0A0F14;            /* Page background */
-  --color-bg-elevated: #121A22;   /* Modal/drawer backgrounds */
+  --color-line: #E2E8F0;          /* Bordas claras dos cards */
+  --color-line-strong: #CBD5E1;
+
+  --color-surface: #FFFFFF;       /* Cards brancos */
+  --color-surface-hover: #F8FAFC;
+  --color-bg: #F3F6F9;            /* Fundo claro da área de conteúdo */
+  --color-bg-elevated: #FFFFFF;
 
   /* ===== SEMÂNTICOS — System Status Only ===== */
-  --color-success: #10B981;
-  --color-success-bg: rgba(16, 185, 129, 0.12);
-  --color-success-border: rgba(16, 185, 129, 0.3);
+  --color-success: #15803D;
+  --color-success-bg: rgba(21, 128, 61, 0.10);
+  --color-success-border: rgba(21, 128, 61, 0.28);
 
-  --color-danger: #EF4444;
-  --color-danger-bg: rgba(239, 68, 68, 0.12);
-  --color-danger-border: rgba(239, 68, 68, 0.3);
+  --color-danger: #DC2626;
+  --color-danger-bg: rgba(220, 38, 38, 0.08);
+  --color-danger-border: rgba(220, 38, 38, 0.28);
 
-  --color-warning: #F59E0B;
-  --color-warning-bg: rgba(245, 158, 11, 0.12);
-  --color-warning-border: rgba(245, 158, 11, 0.3);
+  --color-warning: #B45309;
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning-border: rgba(217, 119, 6, 0.32);
 
-  --color-info: #3B82F6;
-  --color-info-bg: rgba(59, 130, 246, 0.12);
-  --color-info-border: rgba(59, 130, 246, 0.3);
+  --color-info: #2563EB;
+  --color-info-bg: rgba(37, 99, 235, 0.08);
+  --color-info-border: rgba(37, 99, 235, 0.28);
 
   /* ===== ESPAÇAMENTO — 4px Base Scale ===== */
   --space-1: 4px;
@@ -70,10 +77,10 @@
   --radius-full: 999px;
 
   /* ===== SOMBRAS — Layered Depth ===== */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.35);
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.07);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10);
+  --shadow-lg: 0 16px 48px rgba(16, 24, 40, 0.14);
   --shadow-glow: 0 0 32px var(--color-yellow-glow);
   --shadow-glow-strong: 0 0 48px var(--color-yellow-glow-strong);
 
@@ -87,10 +94,10 @@
   --text-base: 15px;
   --text-lg: 17px;
   --text-xl: 21px;
-  --text-2xl: 28px;
-  --text-3xl: 38px;
-  --text-4xl: 52px;
-  --text-5xl: 72px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 44px;
 
   --leading-tight: 1.1;
   --leading-snug: 1.25;
@@ -99,10 +106,10 @@
 
   /* ===== LAYOUT ===== */
   --header-h: 64px;
-  --sidebar-w: 280px;
+  --sidebar-w: 248px;
   --sidebar-w-collapsed: 80px;
   --container-max: 1440px;
-  --content-padding: var(--space-6);
+  --content-padding: var(--space-5);
 
   /* ===== MOTION — Purposeful Transitions ===== */
   --transition-instant: 80ms ease-out;
@@ -209,10 +216,10 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-ink-inverse);
   letter-spacing: -0.02em;
 }
-h1 { font-size: var(--text-5xl); letter-spacing: -0.03em; }
-h2 { font-size: var(--text-4xl); letter-spacing: -0.025em; }
-h3 { font-size: var(--text-3xl); letter-spacing: -0.02em; }
-h4 { font-size: var(--text-2xl); letter-spacing: -0.015em; }
+h1 { font-size: var(--text-3xl); letter-spacing: -0.02em; }
+h2 { font-size: var(--text-xl); letter-spacing: -0.015em; }
+h3 { font-size: var(--text-lg); letter-spacing: -0.01em; }
+h4 { font-size: var(--text-base); letter-spacing: -0.01em; }
 h5 { font-size: var(--text-xl); letter-spacing: -0.01em; }
 h6 { font-size: var(--text-lg); }
 
@@ -237,8 +244,8 @@ small, .text-sm { font-size: var(--text-sm); line-height: var(--leading-normal);
 }
 
 /* Links */
-a { color: var(--color-yellow); text-decoration: none; transition: color var(--transition-fast); }
-a:hover { color: var(--color-yellow-hover); }
+a { color: var(--color-yellow-text); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--color-ink); }
 
 /* ===== FORMS ===== */
 input, select, textarea {
@@ -322,7 +329,7 @@ textarea { min-height: 100px; resize: vertical; }
 .button-primary:hover:not(:disabled) {
   background: var(--color-yellow-hover);
   border-color: var(--color-yellow-hover);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
 
@@ -341,7 +348,7 @@ textarea { min-height: 100px; resize: vertical; }
 .button-quiet {
   background: transparent;
   border-color: transparent;
-  color: var(--color-yellow);
+  color: var(--color-yellow-text);
   padding: var(--space-1) var(--space-2);
 }
 .button-quiet:hover:not(:disabled) {
@@ -370,7 +377,7 @@ textarea { min-height: 100px; resize: vertical; }
 .button-danger:hover:not(:disabled) {
   background: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-ink-inverse);
+  color: #FFFFFF;
   box-shadow: 0 0 24px rgba(239, 68, 68, 0.3);
 }
 
@@ -421,7 +428,7 @@ textarea { min-height: 100px; resize: vertical; }
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: none;
-  color: var(--color-ink-faint);
+  color: var(--color-ink-muted);
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-line);
   white-space: nowrap;
@@ -462,7 +469,7 @@ textarea { min-height: 100px; resize: vertical; }
 /* ===== DETAIL FIELDS ===== */
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
 .detail-field { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
-.detail-icon { display: flex; width: 40px; height: 40px; flex-shrink: 0; align-items: center; justify-content: center; background: var(--color-yellow-soft); color: var(--color-yellow); border-radius: var(--radius-sm); font-size: var(--text-lg); }
+.detail-icon { display: flex; width: 40px; height: 40px; flex-shrink: 0; align-items: center; justify-content: center; background: var(--color-yellow); color: var(--color-ink); border-radius: var(--radius-sm); font-size: var(--text-lg); }
 .detail-content { min-width: 0; }
 .detail-label { font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-faint); letter-spacing: 0.05em; margin-bottom: 2px; }
 .detail-value { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-inverse); word-break: break-word; }

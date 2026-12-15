@@ -7,8 +7,8 @@
 
 .admin-layout .topbar {
   height: var(--header-h);
-  background: var(--color-ink);
-  border-bottom: 1px solid var(--color-line);
+  background: var(--color-yellow);
+  border-bottom: 1px solid rgba(16, 24, 40, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,7 +36,7 @@
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--color-yellow);
+  color: var(--color-ink);
 }
 
 .admin-layout .wordmark .sub {
@@ -44,8 +44,8 @@
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.15em;
-  color: var(--color-yellow);
-  opacity: 0.8;
+  color: var(--color-ink);
+  opacity: 0.75;
   margin-top: 2px;
   text-transform: uppercase;
 }
@@ -53,12 +53,12 @@
 .admin-layout .system-badge {
   font-family: var(--font-display);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink-muted);
+  font-weight: 700;
+  color: var(--color-ink);
   letter-spacing: 0.02em;
 }
-.admin-layout .system-badge strong { color: var(--color-ink-inverse); }
-.admin-layout .system-badge span { color: var(--color-ink-faint); font-weight: 400; }
+.admin-layout .system-badge strong { color: var(--color-ink); }
+.admin-layout .system-badge span { color: rgba(16, 24, 40, 0.65); font-weight: 500; }
 
 .admin-layout .header-actions {
   display: flex;
@@ -71,16 +71,15 @@
   height: 44px;
   display: grid;
   place-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(16, 24, 40, 0.18);
   border-radius: var(--radius-md);
-  color: var(--color-ink-inverse);
+  color: var(--color-ink);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 .admin-layout .notification-btn:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-line-strong);
+  background: rgba(255, 255, 255, 0.55);
 }
 .admin-layout .notification-btn svg {
   width: 20px;
@@ -95,8 +94,8 @@
 .admin-layout .avatar {
   width: 40px;
   height: 40px;
-  background: var(--color-yellow);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-yellow);
   border-radius: var(--radius-full);
   display: grid;
   place-items: center;
@@ -112,19 +111,19 @@
 }
 .admin-layout .user-name {
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink-inverse);
+  font-weight: 700;
+  color: var(--color-ink);
 }
 .admin-layout .user-role {
   font-size: var(--text-xs);
-  color: var(--color-ink-muted);
+  color: rgba(16, 24, 40, 0.65);
 }
 
 .admin-layout .sign-out-btn {
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink-muted);
+  font-weight: 700;
+  color: var(--color-ink);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -133,7 +132,7 @@
 }
 .admin-layout .sign-out-btn:hover {
   color: var(--color-danger);
-  background: var(--color-danger-bg);
+  background: rgba(255, 255, 255, 0.55);
   border-color: var(--color-danger-border);
 }
 
@@ -143,16 +142,15 @@
   height: 44px;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(16, 24, 40, 0.18);
   border-radius: var(--radius-md);
-  color: var(--color-ink-inverse);
+  color: var(--color-ink);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 .admin-layout .menu-toggle:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-line-strong);
+  background: rgba(255, 255, 255, 0.55);
 }
 .admin-layout .menu-toggle span,
 .admin-layout .menu-toggle span::before,
@@ -178,13 +176,13 @@
 }
 
 .admin-layout .sidebar {
-  background: var(--color-ink);
-  color: var(--color-ink-inverse);
+  background: var(--color-sidebar);
+  color: var(--color-on-dark);
   padding: var(--space-5) var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-right: 1px solid var(--color-line);
+  border-right: 1px solid var(--color-sidebar-line);
   overflow-y: auto;
   transition: width var(--transition-normal), padding var(--transition-normal);
 }
@@ -197,17 +195,17 @@
   height: 36px;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--color-sidebar-surface);
+  border: 1px solid var(--color-sidebar-line);
   border-radius: var(--radius-md);
-  color: var(--color-ink-muted);
+  color: var(--color-on-dark-muted);
   font-size: 18px;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 .admin-layout .sidebar-collapse-btn:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-line-strong);
+  background: var(--color-sidebar-surface);
+  border-color: var(--color-sidebar-line);
   color: var(--color-yellow);
 }
 .admin-layout .sidebar-collapse-btn svg {
@@ -233,7 +231,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-ink-faint);
+  color: var(--color-on-dark-muted);
 }
 
 .admin-layout .nav-item {
@@ -245,7 +243,7 @@
   border-radius: var(--radius-md);
   background: transparent;
   border: none;
-  color: var(--color-ink-muted);
+  color: var(--color-on-dark-muted);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -255,15 +253,15 @@
   transition: all var(--transition-fast);
 }
 .admin-layout .nav-item:hover {
-  background: var(--color-surface);
-  color: var(--color-ink-inverse);
+  background: var(--color-sidebar-surface);
+  color: var(--color-on-dark);
   transform: translateX(4px);
 }
 .admin-layout .nav-item.active {
   background: var(--color-yellow);
   color: var(--color-ink);
-  font-weight: 600;
-  box-shadow: var(--shadow-glow);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
 }
 .admin-layout .nav-item.active:hover { transform: none; }
 
@@ -283,7 +281,7 @@
   flex-direction: column;
   gap: var(--space-4);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-sidebar-line);
 }
 
 .admin-layout .sidebar-product {
@@ -291,8 +289,8 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: var(--color-sidebar-surface);
+  border: 1px solid var(--color-sidebar-line);
   border-radius: var(--radius-md);
 }
 .admin-layout .product-icon {
@@ -307,8 +305,8 @@
   font-size: var(--text-xl);
   font-weight: 700;
 }
-.admin-layout .sidebar-product strong { display: block; font-size: var(--text-sm); color: var(--color-ink-inverse); }
-.admin-layout .sidebar-product small { font-size: var(--text-xs); color: var(--color-ink-muted); line-height: 1.3; }
+.admin-layout .sidebar-product strong { display: block; font-size: var(--text-sm); color: var(--color-on-dark); }
+.admin-layout .sidebar-product small { font-size: var(--text-xs); color: var(--color-on-dark-muted); line-height: 1.3; }
 
 .admin-layout .support-block { padding: 0 var(--space-1); }
 .admin-layout .support-header {
@@ -319,7 +317,7 @@
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--color-ink-faint);
+  color: var(--color-on-dark-muted);
   margin-bottom: var(--space-1);
 }
 .admin-layout .support-contact {
@@ -328,19 +326,20 @@
   font-size: var(--text-sm);
 }
 
-.admin-layout .version-label { font-size: var(--text-xs); color: var(--color-ink-faint); }
+.admin-layout .version-label { font-size: var(--text-xs); color: var(--color-on-dark-muted); }
 
 .admin-layout .mobile-backdrop {
   display: none;
   position: fixed;
   inset: var(--header-h) 0 0;
   z-index: calc(var(--z-sticky) - 1);
-  background: rgba(10, 15, 20, 0.8);
+  background: rgba(16, 24, 40, 0.55);
   backdrop-filter: blur(4px);
 }
 
 .admin-layout .content {
-  padding: var(--space-6) var(--space-7) var(--space-8);
+  background: var(--color-bg);
+  padding: var(--space-5) var(--space-6) var(--space-7);
   max-width: var(--container-max);
   width: 100%;
   margin: 0 auto;
@@ -371,7 +370,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-yellow);
+  color: var(--color-yellow-text);
   margin-bottom: var(--space-1);
 }
 .admin-layout .page-title .muted { margin-top: var(--space-1); margin-bottom: 0; }
@@ -379,8 +378,8 @@
 .admin-layout .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
   box-shadow: var(--shadow-sm);
 }
 .admin-layout .panel > h2,
@@ -417,7 +416,7 @@
 .admin-layout .button-primary:hover:not(:disabled) {
   background: var(--color-yellow-hover);
   border-color: var(--color-yellow-hover);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
 
@@ -525,7 +524,14 @@
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
-.admin-layout .metric-icon { flex-shrink: 0; }
+.admin-layout .metric-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  border-radius: var(--radius-sm);
+}
 .admin-layout .metric-data { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .admin-layout .metric-label {
   font-size: var(--text-xs);
@@ -604,8 +610,9 @@
   left: 0;
   right: 0;
   z-index: var(--z-sticky);
-  background: var(--color-ink);
+  background: var(--color-surface);
   border-top: 1px solid var(--color-line);
+  box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.08);
   padding: var(--space-2) var(--space-3) env(safe-area-inset-bottom);
 }
 .admin-layout .bottom-nav-inner {
@@ -627,6 +634,6 @@
   cursor: pointer;
   transition: color var(--transition-fast);
 }
-.admin-layout .bottom-nav-item.active { color: var(--color-yellow); }
+.admin-layout .bottom-nav-item.active { color: var(--color-yellow-text); font-weight: 700; }
 .admin-layout .bottom-nav-item svg { width: 22px; height: 22px; }
 @media (max-width: 768px) { .admin-layout .bottom-nav { display: block; } }

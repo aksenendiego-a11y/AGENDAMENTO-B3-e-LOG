@@ -234,7 +234,7 @@ export function App() {
       {/* Topbar Revest Amarela */}
       <header className="topbar">
         <a className="brand revest-brand" href="#inicio" onClick={e => { e.preventDefault(); setSection('home'); }}>
-          <img src={logo} alt="REVEST" className="revest-logo-img" style={{ height: '40px' }} />
+          <img src={logo} alt="REVEST" className="revest-logo-img" />
         </a>
         <span className="system-name">SAD <span>— Agendamento de Descarga</span></span>
 
