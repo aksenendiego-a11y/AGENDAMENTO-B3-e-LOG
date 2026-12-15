@@ -652,8 +652,43 @@ app.patch('/api/v1/admin/companies/:id', auth, admin, asyncRoute(async (req, res
 app.get('/api/v1/admin/users', auth, admin, asyncRoute(async (req, res) => {
   const companyId = z.string().uuid().safeParse(req.query.companyId);
   if (req.query.companyId && !companyId.success) return res.status(400).json({ error: 'companyId inválido' });
-  const result = await pool.query('SELECT id,email,role,company_id,active,created_at FROM users WHERE role=$1 AND ($2::uuid IS NULL OR company_id=$2) ORDER BY email', ['company', companyId.success ? companyId.data : null]);
+  const role = z.enum(['admin', 'company']).safeParse(req.query.role);
+  if (req.query.role && !role.success) return res.status(400).json({ error: 'role inválido' });
+  const result = await pool.query('SELECT id,email,role,company_id,active,created_at FROM users WHERE role=$1 AND ($2::uuid IS NULL OR company_id=$2) ORDER BY email', [role.success ? role.data : 'company', companyId.success ? companyId.data : null]);
   return res.json({ users: result.rows });
+}));
+
+app.patch('/api/v1/admin/users/:id/role', auth, admin, asyncRoute(async (req, res) => {
+  if (!z.string().uuid().safeParse(req.params.id).success) return res.status(400).json({ error: 'Identificador inválido' });
+  const input = z.discriminatedUnion('role', [
+    z.object({ role: z.literal('admin') }),
+    z.object({ role: z.literal('company'), companyId: z.string().uuid() }),
+  ]).safeParse(req.body);
+  if (!input.success) return res.status(400).json({ error: 'Informe role=admin ou role=company com companyId válido' });
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query('SELECT id,email,role,company_id,active FROM users WHERE id=$1 FOR UPDATE', [req.params.id]);
+    if (!found.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Usuário não encontrado' }); }
+    const target = found.rows[0];
+    if (!target.active) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'Usuário inativo: ative a conta antes de alterar o papel' }); }
+    if (target.role === input.data.role) { await client.query('ROLLBACK'); return res.status(409).json({ error: input.data.role === 'admin' ? 'Usuário já é administrador' : 'Usuário já é de empresa' }); }
+    if (input.data.role === 'company') {
+      if (req.params.id === req.session!.sub) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Você não pode rebaixar a si mesmo' }); }
+      const admins = await client.query("SELECT count(*)::int AS count FROM users WHERE role='admin' AND active=true");
+      if (admins.rows[0].count <= 1) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'Não é possível rebaixar o último administrador ativo' }); }
+      const company = await client.query('SELECT id FROM companies WHERE id=$1 AND active=true', [input.data.companyId]);
+      if (!company.rowCount) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Empresa não encontrada ou inativa' }); }
+    }
+    const companyId = input.data.role === 'admin' ? null : input.data.companyId;
+    const result = await client.query('UPDATE users SET role=$2, company_id=$3 WHERE id=$1 RETURNING id,email,role,company_id,active,created_at', [req.params.id, input.data.role, companyId]);
+    await audit(req.session!.sub, 'user.role.changed', 'user', req.params.id, { from: target.role, to: input.data.role, fromCompanyId: target.company_id, toCompanyId: companyId }, client);
+    await client.query('COMMIT');
+    return res.json({ user: result.rows[0] });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally { client.release(); }
 }));
 
 app.patch('/api/v1/admin/users/:id', auth, admin, asyncRoute(async (req, res) => {

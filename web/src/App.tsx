@@ -226,7 +226,7 @@ export function App() {
         onSignOut={signOut}>
         {error && <div className="alert alert-error" role="alert">{error}<button onClick={() => setError('')} aria-label="Fechar">×</button></div>}
         {notice && <div className="alert alert-success" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Fechar">×</button></div>}
-        <Admin section={section} onNavigate={setSection} onError={setError} onNotice={setNotice} />
+        <Admin section={section} currentUserEmail={user.email} onNavigate={setSection} onError={setError} onNotice={setNotice} />
       </AdminLayout>
     );
   }
@@ -1362,12 +1362,14 @@ function ReschedulePanel({ bookingId, onClose, onError, onDone }: { bookingId: s
 }
 
 // Administração completa com todas as abas e funções originais
-function Admin({ section, onNavigate, onError, onNotice }: { section: string; onNavigate: (section: string) => void; onError: (v: string) => void; onNotice: (v: string) => void }) {
+function Admin({ section, currentUserEmail, onNavigate, onError, onNotice }: { section: string; currentUserEmail: string; onNavigate: (section: string) => void; onError: (v: string) => void; onNotice: (v: string) => void }) {
   const [refresh, setRefresh] = useState(0);
   const { data: companiesData } = useLoad<{ companies: Company[] }>('/api/v1/admin/companies', refresh, { companies: [] });
   const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
   const [bookingView, setBookingView] = useState<'calendar' | 'list'>('calendar');
-  const [companyUsers, setCompanyUsers] = useState<Array<{ id: string; email: string; active: boolean; company_id: string }>>([]);
+  const [companyUsers, setCompanyUsers] = useState<Array<{ id: string; email: string; active: boolean; company_id: string; role: string }>>([]);
+  const [adminUsers, setAdminUsers] = useState<Array<{ id: string; email: string; active: boolean; role: string }>>([]);
+  const [demoteCompany, setDemoteCompany] = useState<Record<string, string>>({});
   const [usersCompanyId, setUsersCompanyId] = useState('');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [audits, setAudits] = useState<Array<Record<string, unknown>>>([]);
@@ -1508,6 +1510,23 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
     try {
       await api(`/api/v1/admin/companies/${company.id}`, { method: 'PATCH', body: JSON.stringify({ active: !company.active }) });
       setRefresh(v => v + 1);
+    } catch (e) { onError((e as Error).message); }
+  };
+  const loadAdmins = async () => {
+    try { setAdminUsers((await api<{ users: typeof adminUsers }>('/api/v1/admin/users?role=admin')).users); }
+    catch (e) { onError((e as Error).message); }
+  };
+  useEffect(() => { if (section === 'companies') void loadAdmins(); }, [section]);
+  const changeRole = async (user: { id: string; email: string }, role: 'admin' | 'company', companyId?: string) => {
+    const message = role === 'admin'
+      ? `Tornar ${user.email} administrador? Ele deixará de acessar como empresa e passará a ver todas as empresas, a agenda e as configurações. A sessão atual dele será encerrada.`
+      : `Voltar ${user.email} para usuário de empresa? Ele perderá os privilégios de administrador e a sessão atual dele será encerrada.`;
+    if (!window.confirm(message)) return;
+    try {
+      await api(`/api/v1/admin/users/${user.id}/role`, { method: 'PATCH', body: JSON.stringify(role === 'admin' ? { role } : { role, companyId }) });
+      onNotice(role === 'admin' ? 'Usuário promovido a administrador.' : 'Usuário voltou a ser de empresa.');
+      await loadAdmins();
+      if (usersCompanyId) await loadUsers(usersCompanyId);
     } catch (e) { onError((e as Error).message); }
   };
   const loadUsers = async (companyId: string) => {
@@ -1780,8 +1799,11 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
                 <ul className="simple-list">
                   {companyUsers.map(u => (
                     <li key={u.id}>
-                      {u.email} · <span className={`pill ${u.active ? 'confirmed' : 'cancelled'}`}>{u.active ? 'Ativo' : 'Inativo'}</span>
-                      <button className="danger-link" onClick={() => void toggleUser(u)}>{u.active ? 'Desativar' : 'Ativar'}</button>
+                      {u.email} · <span className="pill pending">Empresa</span> <span className={`pill ${u.active ? 'confirmed' : 'cancelled'}`}>{u.active ? 'Ativo' : 'Inativo'}</span>
+                      <span className="row-actions">
+                        <button disabled={!u.active} title={u.active ? undefined : 'Ative a conta antes de promover'} onClick={() => void changeRole(u, 'admin')}>Tornar administrador</button>
+                        <button className="danger-link" onClick={() => void toggleUser(u)}>{u.active ? 'Desativar' : 'Ativar'}</button>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -1789,6 +1811,30 @@ function Admin({ section, onNavigate, onError, onNotice }: { section: string; on
             )}
           </Panel>
         </>
+      )}
+
+      {section === 'companies' && (
+        <Panel title="Administradores" subtitle="Contas com acesso total ao sistema" icon="user">
+          <ul className="simple-list">
+            {adminUsers.map(u => (
+              <li key={u.id}>
+                {u.email} · <span className="pill confirmed">Administrador</span> <span className={`pill ${u.active ? 'confirmed' : 'cancelled'}`}>{u.active ? 'Ativo' : 'Inativo'}</span>
+                {u.email.toLowerCase() === currentUserEmail.toLowerCase()
+                  ? <span className="field-hint">Você</span>
+                  : (
+                    <span className="row-actions">
+                      <select aria-label={`Empresa para ${u.email} ao voltar a ser empresa`} value={demoteCompany[u.id] ?? ''} onChange={e => setDemoteCompany(prev => ({ ...prev, [u.id]: e.target.value }))}>
+                        <option value="" disabled>Selecione a empresa</option>
+                        {companiesData.companies.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                      <button disabled={!demoteCompany[u.id]} title={demoteCompany[u.id] ? undefined : 'Selecione a empresa primeiro'} onClick={() => void changeRole(u, 'company', demoteCompany[u.id])}>Voltar a ser empresa</button>
+                    </span>
+                  )}
+              </li>
+            ))}
+          </ul>
+          {adminUsers.length === 0 && <div className="empty-state">Nenhum administrador encontrado.</div>}
+        </Panel>
       )}
 
       {section === 'bookings' && (
